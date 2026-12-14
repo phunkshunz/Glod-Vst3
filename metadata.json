@@ -1,0 +1,6 @@
+{
+  "name": "GLÖD · Rör-BBD & Stereokör",
+  "description": "Original analog-inspired BBD delay, flanger, dual-stage tube overdrive, and stereo phase chorus processor in Web Audio API.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,131 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: var(--font-sans);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: #121110;
+  color: #edeae4;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Original Nordic boutique bead-blasted warm pewter / silver faceplate */
+.glod-panel {
+  background-color: #d8d3c8;
+  background-image:
+    radial-gradient(ellipse 100% 70% at 50% 0%, rgba(255, 250, 238, 0.55), transparent 62%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(24, 22, 18, 0.018) 0px,
+      rgba(24, 22, 18, 0.018) 1px,
+      transparent 1px,
+      transparent 2px
+    ),
+    linear-gradient(180deg, #dfdacf 0%, #cfc9bc 58%, #bfb8aa 100%);
+}
+
+/* Dark studio oak/charcoal companion bay */
+.studio-bay {
+  background-color: #181715;
+  background-image: linear-gradient(180deg, #1d1b18 0%, #151412 100%);
+}
+
+/* Walnut wood cheek side panels for original boutique hardware vibe */
+.walnut-cheek {
+  background-color: #3e2817;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 205, 150, 0.06) 0px,
+      rgba(255, 205, 150, 0.06) 2px,
+      rgba(20, 10, 4, 0.14) 2px,
+      rgba(20, 10, 4, 0.14) 7px
+    ),
+    linear-gradient(180deg, #52351f 0%, #382314 55%, #2a1a0e 100%);
+}
+
+/* Brass-framed recessed glass tube cage */
+.tube-cage-recess {
+  box-shadow:
+    inset 0 8px 22px rgba(0, 0, 0, 0.92),
+    inset 0 0 0 1px rgba(212, 175, 105, 0.25),
+    0 2px 0 rgba(255, 250, 240, 0.65);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #121110;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #33302b;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d97706;
+}
+
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #2b2824;
+  height: 4px;
+  border-radius: 2px;
+  outline: none;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #d97706;
+  border: 2px solid #151412;
+  cursor: pointer;
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #d97706;
+  border: 2px solid #151412;
+  cursor: pointer;
+}
+
+@keyframes ember-breathe {
+  0%, 100% { opacity: 0.93; }
+  43% { opacity: 1; }
+  76% { opacity: 0.9; }
+}
+
+.ember-breathe {
+  animation: ember-breathe 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ember-breathe {
+    animation: none;
+  }
+}

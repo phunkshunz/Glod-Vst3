@@ -1,0 +1,269 @@
+#include "PluginProcessor.h"
+#include "PluginEditor.h"
+#include <cmath>
+
+GlodAudioProcessor::GlodAudioProcessor()
+    : AudioProcessor (BusesProperties()
+                          .withInput ("Input", juce::AudioChannelSet::stereo(), true)
+                          .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
+      apvts (*this, nullptr, "PARAMETERS", createParameterLayout())
+{
+}
+
+juce::AudioProcessorValueTreeState::ParameterLayout GlodAudioProcessor::createParameterLayout()
+{
+    std::vector<std::unique_ptr<juce::RangedAudioParameter>> params;
+
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "delayTime", 1 }, "Delay Time", 0.0f, 1.0f, 0.42f));
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "feedback", 1 }, "Feedback", 0.0f, 1.0f, 0.32f));
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "overdrive", 1 }, "Tube Drive", 0.0f, 1.0f, 0.34f));
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "colour", 1 }, "Colour", 0.0f, 1.0f, 0.58f));
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "inLevel", 1 }, "Input Level", 0.0f, 1.0f, 0.68f));
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "modFreq", 1 }, "LFO Rate", 0.0f, 1.0f, 0.28f));
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "cvLevel", 1 }, "Mod Depth", 0.0f, 1.0f, 0.62f));
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "dryWet", 1 }, "Mix", 0.0f, 1.0f, 0.52f));
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { "output", 1 }, "Output", 0.0f, 1.0f, 0.78f));
+
+    params.push_back (std::make_unique<juce::AudioParameterChoice> (
+        juce::ParameterID { "range", 1 }, "BBD Stage",
+        juce::StringArray { "1024 (20 ms)", "4096 (200 ms)" }, 0));
+
+    params.push_back (std::make_unique<juce::AudioParameterChoice> (
+        juce::ParameterID { "cvSource", 1 }, "CV Source",
+        juce::StringArray { "Ensemble Dual-LFO", "Internal LFO", "Analog Drift", "Sample & Hold" }, 0));
+
+    params.push_back (std::make_unique<juce::AudioParameterBool> (
+        juce::ParameterID { "phaseInvert", 1 }, "Out-of-Phase Chorus", true));
+
+    return { params.begin(), params.end() };
+}
+
+void GlodAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
+{
+    currentSampleRate = sampleRate;
+    juce::dsp::ProcessSpec spec { sampleRate, static_cast<juce::uint32> (samplesPerBlock), 1 };
+
+    const int maxSamples = static_cast<int> (sampleRate * 1.1) + 64;
+    delayLineL.setMaximumDelayInSamples (maxSamples);
+    delayLineR.setMaximumDelayInSamples (maxSamples);
+    delayLineL.prepare (spec);
+    delayLineR.prepare (spec);
+    delayLineL.reset();
+    delayLineR.reset();
+
+    colourFilterL.prepare (spec);
+    colourFilterR.prepare (spec);
+    colourFilterL.setType (juce::dsp::StateVariableTPTFilterType::lowpass);
+    colourFilterR.setType (juce::dsp::StateVariableTPTFilterType::lowpass);
+    colourFilterL.reset();
+    colourFilterR.reset();
+
+    feedbackState = { 0.0f, 0.0f };
+    dcPrevIn = { 0.0f, 0.0f };
+    dcPrevOut = { 0.0f, 0.0f };
+    lfoPhase = 0.0f;
+    shPhase = 0.0f;
+    shValue = 0.0f;
+    envFollower = 0.0f;
+}
+
+void GlodAudioProcessor::releaseResources()
+{
+}
+
+bool GlodAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+{
+    const auto outSet = layouts.getMainOutputChannelSet();
+    if (outSet != juce::AudioChannelSet::mono() && outSet != juce::AudioChannelSet::stereo())
+        return false;
+
+    const auto inSet = layouts.getMainInputChannelSet();
+    return inSet == juce::AudioChannelSet::mono() || inSet == juce::AudioChannelSet::stereo();
+}
+
+void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+{
+    juce::ScopedNoDenormals noDenormals;
+
+    const int numSamples = buffer.getNumSamples();
+    const int numInputCh = getTotalNumInputChannels();
+    const int numOutputCh = getTotalNumOutputChannels();
+
+    for (int ch = numInputCh; ch < numOutputCh; ++ch)
+        buffer.clear (ch, 0, numSamples);
+
+    const float pTime     = apvts.getRawParameterValue ("delayTime")->load();
+    const float pFb       = apvts.getRawParameterValue ("feedback")->load();
+    const float pDrive    = apvts.getRawParameterValue ("overdrive")->load();
+    const float pColour   = apvts.getRawParameterValue ("colour")->load();
+    const float pInLevel  = apvts.getRawParameterValue ("inLevel")->load();
+    const float pModFreq  = apvts.getRawParameterValue ("modFreq")->load();
+    const float pCvLevel  = apvts.getRawParameterValue ("cvLevel")->load();
+    const float pDryWet   = apvts.getRawParameterValue ("dryWet")->load();
+    const float pOutput   = apvts.getRawParameterValue ("output")->load();
+    const bool isLong     = apvts.getRawParameterValue ("range")->load() > 0.5f;
+    const int cvMode      = static_cast<int> (apvts.getRawParameterValue ("cvSource")->load());
+    const bool phaseInv   = apvts.getRawParameterValue ("phaseInvert")->load() > 0.5f;
+
+    const float inGain = pInLevel < 0.01f ? 0.0f : std::pow (pInLevel, 1.35f) * 3.0f;
+    const float modHz = 0.1f * std::pow (300.0f, pModFreq);
+    const float colourHz = 180.0f * std::pow (15000.0f / 180.0f, pColour);
+    const float filterQ = 0.8f + pFb * 1.9f;
+
+    colourFilterL.setCutoffFrequency (colourHz);
+    colourFilterR.setCutoffFrequency (colourHz * 0.96f);
+    colourFilterL.setResonance (filterQ);
+    colourFilterR.setResonance (filterQ);
+
+    const float baseMs = isLong
+        ? (10.0f + std::pow (pTime, 1.45f) * 190.0f)
+        : (1.0f + std::pow (pTime, 1.35f) * 19.0f);
+    const float maxModMs = isLong ? 18.0f : 7.5f;
+    const float depthMs = pCvLevel * maxModMs;
+    const float chipOffsetMs = isLong ? 3.2f : 1.15f;
+
+    const float dryGain = std::cos (pDryWet * juce::MathConstants<float>::halfPi);
+    const float wetGain = std::sin (pDryWet * juce::MathConstants<float>::halfPi) * 1.1f;
+    const float fbGain = pFb * 1.02f;
+    const float phaseSignR = phaseInv ? -1.0f : 1.0f;
+
+    const float phaseInc = modHz / static_cast<float> (currentSampleRate);
+    const float fastInc = (5.2f + modHz * 0.45f) / static_cast<float> (currentSampleRate);
+    const float maxDelaySamples = static_cast<float> (currentSampleRate * 0.95);
+    constexpr float dcR = 0.9965f;
+
+    float* outL = buffer.getWritePointer (0);
+    float* outR = numOutputCh > 1 ? buffer.getWritePointer (1) : outL;
+    const float* inL = buffer.getReadPointer (0);
+    const float* inR = numInputCh > 1 ? buffer.getReadPointer (1) : inL;
+
+    float blockPeak = 0.0f;
+
+    for (int i = 0; i < numSamples; ++i)
+    {
+        lfoPhase += phaseInc;
+        if (lfoPhase >= 1.0f) lfoPhase -= 1.0f;
+        fastChorusPhase += fastInc;
+        if (fastChorusPhase >= 1.0f) fastChorusPhase -= 1.0f;
+        shPhase += phaseInc;
+        if (shPhase >= 1.0f)
+        {
+            shPhase -= 1.0f;
+            shValue = rng.nextFloat() * 2.0f - 1.0f;
+        }
+
+        const float monoIn = 0.5f * (inL[i] + inR[i]);
+        const float preL = std::tanh (monoIn * inGain * 1.35f) / std::tanh (1.35f);
+        const float preR = preL;
+
+        // Envelope follower for analog drift & UI tube filament flicker
+        const float absIn = std::abs (preL);
+        envFollower = envFollower * 0.9992f + absIn * 0.0008f;
+
+        float modL = 0.0f;
+        float modR = 0.0f;
+        const float angle = lfoPhase * juce::MathConstants<float>::twoPi;
+
+        if (cvMode == 0) // Ensemble Dual-LFO
+        {
+            const float fast = std::sin (fastChorusPhase * juce::MathConstants<float>::twoPi) * 0.32f;
+            modL = std::sin (angle) * 0.72f + fast;
+            modR = std::sin (angle + 2.09f) * 0.72f - fast;
+        }
+        else if (cvMode == 1) // Internal LFO
+        {
+            modL = std::sin (angle);
+            modR = std::sin (angle + 2.67f);
+        }
+        else if (cvMode == 2) // Analog Drift + Env
+        {
+            const float slow = std::sin (angle) * 0.5f + std::sin (angle * 2.71f + 1.1f) * 0.3f;
+            modL = slow + envFollower * 0.45f;
+            modR = -slow * 0.9f + envFollower * 0.2f;
+        }
+        else // Sample & Hold
+        {
+            modL = shValue;
+            modR = -shValue * 0.85f;
+        }
+
+        const float delaySamplesL = juce::jlimit (
+            4.0f, maxDelaySamples,
+            (baseMs + modL * depthMs) * 0.001f * static_cast<float> (currentSampleRate));
+        const float delaySamplesR = juce::jlimit (
+            4.0f, maxDelaySamples,
+            (baseMs + chipOffsetMs + modR * depthMs) * 0.001f * static_cast<float> (currentSampleRate));
+
+        delayLineL.pushSample (0, preL + std::tanh (feedbackState[0] * fbGain));
+        delayLineR.pushSample (0, preR + std::tanh (feedbackState[1] * fbGain));
+
+        const float rawL = delayLineL.popSample (0, delaySamplesL);
+        const float rawR = delayLineR.popSample (0, delaySamplesR);
+
+        // Asymmetric triode tube saturation in output + feedback loop
+        const float tubeL = triodeShape (rawL, pDrive);
+        const float tubeR = triodeShape (rawR, pDrive);
+
+        // DC blocker after asymmetric clipping
+        const float dcL = tubeL - dcPrevIn[0] + dcR * dcPrevOut[0];
+        dcPrevIn[0] = tubeL;
+        dcPrevOut[0] = dcL;
+
+        const float dcR_sig = tubeR - dcPrevIn[1] + dcR * dcPrevOut[1];
+        dcPrevIn[1] = tubeR;
+        dcPrevOut[1] = dcR_sig;
+
+        // Lowpass COLOUR filter
+        const float filtL = colourFilterL.processSample (0, dcL);
+        const float filtR = colourFilterR.processSample (0, dcR_sig);
+
+        feedbackState[0] = filtL;
+        feedbackState[1] = filtR;
+
+        // Mix dry + wet (with right channel phase inversion for wide stereo chorus)
+        const float mixL = std::tanh ((preL * dryGain + filtL * wetGain) * pOutput);
+        const float mixR = std::tanh ((preR * dryGain + filtR * phaseSignR * wetGain) * pOutput);
+
+        outL[i] = mixL;
+        if (numOutputCh > 1)
+            outR[i] = mixR;
+
+        blockPeak = std::max (blockPeak, std::abs (mixL));
+    }
+
+    uiEnvLevel.store (blockPeak, std::memory_order_relaxed);
+    uiLfoPhase.store (lfoPhase, std::memory_order_relaxed);
+}
+
+juce::AudioProcessorEditor* GlodAudioProcessor::createEditor()
+{
+    return new GlodAudioProcessorEditor (*this);
+}
+
+void GlodAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
+{
+    auto state = apvts.copyState();
+    std::unique_ptr<juce::XmlElement> xml (state.createXml());
+    copyXmlToBinary (*xml, destData);
+}
+
+void GlodAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
+{
+    std::unique_ptr<juce::XmlElement> xmlState (getXmlFromBinary (data, sizeInBytes));
+    if (xmlState && xmlState->hasTagName (apvts.state.getType()))
+        apvts.replaceState (juce::ValueTree::fromXml (*xmlState));
+}
+
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
+{
+    return new GlodAudioProcessor();
+}
