@@ -1,0 +1,47 @@
+name: Build GLÖD VST3 (macOS)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    name: Build GLÖD VST3 (macOS Universal)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (macOS Universal arm64 + x86_64)
+        shell: bash
+        run: cmake -S vst3 -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build VST3 plugin
+        shell: bash
+        run: cmake --build build --config Release --target GLOD_VST3 -j 4
+
+      - name: Collect GLOD.vst3 & install-mac.command
+        shell: bash
+        run: |
+          mkdir -p dist-vst3
+          VST3_PATH=$(find build -name "GLOD.vst3" -type d | head -n 1)
+          if [ -z "$VST3_PATH" ]; then
+            echo "ERROR: GLOD.vst3 not found after build!"
+            exit 1
+          fi
+          cp -R "$VST3_PATH" dist-vst3/GLOD.vst3
+          codesign --force --deep --sign - dist-vst3/GLOD.vst3
+          cp vst3/install-mac.command dist-vst3/install-mac.command
+          chmod +x dist-vst3/install-mac.command
+          ls -la dist-vst3
+
+      - name: Upload macOS VST3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GLOD-macOS-VST3
+          path: dist-vst3/
+          if-no-files-found: error
