@@ -16,8 +16,8 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            os_name: macOS
-            artifact_name: GLOD-macOS-VST3
+            os_name: macOS Universal
+            artifact_name: GLOD-macOS-VST3-Universal
             cmake_extra: "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
           - os: windows-latest
             os_name: Windows
@@ -54,21 +54,36 @@ jobs:
       - name: Configure CMake
         shell: bash
         run: |
-          cmake -S vst3 -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_extra }}
+          if [[ -n "${{ matrix.cmake_extra }}" ]]; then
+            cmake -S vst3 -B build -DCMAKE_BUILD_TYPE=Release "${{ matrix.cmake_extra }}"
+          else
+            cmake -S vst3 -B build -DCMAKE_BUILD_TYPE=Release
+          fi
 
       - name: Build VST3 plugin
         shell: bash
+        run: cmake --build build --config Release --target GLOD_VST3 -j 4
+
+      - name: Verify macOS architectures
+        if: runner.os == 'macOS'
+        shell: bash
         run: |
-          cmake --build build --config Release --target GLOD_VST3 -j 4
+          VST3_PATH="$(find build -type d -name "*.vst3" -print -quit)"
+          test -n "$VST3_PATH"
+          ARCHS="$(lipo -archs "$VST3_PATH/Contents/MacOS/GLOD")"
+          echo "Built architectures: $ARCHS"
+          [[ " $ARCHS " == *" x86_64 "* ]]
+          [[ " $ARCHS " == *" arm64 "* ]]
 
       - name: Collect VST3 bundle & installer script
         shell: bash
         run: |
+          set -e
           mkdir -p dist-vst3
-          find build -name "*.vst3" -type d -maxdepth 6 -exec cp -R {} dist-vst3/ \;
+          find build -maxdepth 6 -type d -name "*.vst3" -exec cp -R {} dist-vst3/ \;
 
           if [ "${{ runner.os }}" = "macOS" ]; then
-            codesign --force --deep --sign - dist-vst3/GLOD.vst3 || true
+            codesign --force --deep --sign - dist-vst3/GLOD.vst3
             cp vst3/install-mac.command dist-vst3/
             chmod +x dist-vst3/install-mac.command
           elif [ "${{ runner.os }}" = "Windows" ]; then
@@ -79,6 +94,7 @@ jobs:
           fi
 
           ls -la dist-vst3
+          test -d dist-vst3/GLOD.vst3
 
       - name: Upload VST3 Artifact
         uses: actions/upload-artifact@v4
