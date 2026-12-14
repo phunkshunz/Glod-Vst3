@@ -17,6 +17,7 @@ FetchContent_MakeAvailable(JUCE)
 
 juce_add_plugin(GLOD
     COMPANY_NAME "GLOD Audio"
+    BUNDLE_ID "com.glodaudio.glod"
     PLUGIN_MANUFACTURER_CODE Glod
     PLUGIN_CODE Gld1
     FORMATS VST3 Standalone
