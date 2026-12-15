@@ -5,6 +5,7 @@
 GlodAudioProcessor::GlodAudioProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput ("Input", juce::AudioChannelSet::stereo(), true)
+                          .withInput ("CV In", juce::AudioChannelSet::mono(), false)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "PARAMETERS", createParameterLayout())
 {
@@ -71,6 +72,7 @@ void GlodAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     colourFilterR.reset();
 
     feedbackState = { 0.0f, 0.0f };
+    bbdState.fill (0); feedbackDC.fill (0); feedbackPrev.fill (0); tubePrev.fill (0); clockPhase.fill (0); heldSample.fill (0);
     dcPrevIn = { 0.0f, 0.0f };
     dcPrevOut = { 0.0f, 0.0f };
     lfoPhase = 0.0f;
@@ -93,7 +95,8 @@ bool GlodAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) con
         return false;
 
     const auto inSet = layouts.getMainInputChannelSet();
-    return inSet == juce::AudioChannelSet::mono() || inSet == juce::AudioChannelSet::stereo();
+    return (inSet == juce::AudioChannelSet::mono() || inSet == juce::AudioChannelSet::stereo())
+        && (layouts.getChannelSet (true, 1).isDisabled() || layouts.getChannelSet (true, 1) == juce::AudioChannelSet::mono());
 }
 
 void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -101,11 +104,12 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     juce::ScopedNoDenormals noDenormals;
 
     const int numSamples = buffer.getNumSamples();
-    const int numInputCh = getTotalNumInputChannels();
-    const int numOutputCh = getTotalNumOutputChannels();
+    const int numInputCh = getMainBusNumInputChannels();
+    const auto cvBus = getBusBuffer (buffer, true, 1);
+    const float* externalCV = cvBus.getNumChannels() > 0 ? cvBus.getReadPointer (0) : nullptr;
+    const int numOutputCh = getMainBusNumOutputChannels();
 
-    for (int ch = numInputCh; ch < numOutputCh; ++ch)
-        buffer.clear (ch, 0, numSamples);
+
 
     const float pTime     = apvts.getRawParameterValue ("delayTime")->load();
     const int effectMode  = static_cast<int> (apvts.getRawParameterValue ("effectMode")->load());
@@ -124,7 +128,7 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     const float inGain = pInLevel < 0.01f ? 0.0f : std::pow (pInLevel, 1.35f) * 3.0f;
     const float modHz = 0.1f * std::pow (300.0f, pModFreq);
     const float colourHz = juce::jlimit (40.0f, static_cast<float> (currentSampleRate * 0.45),
-                                         180.0f * std::pow (15000.0f / 180.0f, pColour));
+                                         25.0f * std::pow (22000.0f / 25.0f, pColour));
     const float filterQ = 0.707f;
 
     colourFilterL.setCutoffFrequency (colourHz);
@@ -150,7 +154,7 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     const float wetGain = std::sin (pDryWet * juce::MathConstants<float>::halfPi) * 1.1f;
     // Keep the feedback loop below unity; the asymmetric tube stage supplies
     // the nonlinear regeneration character without relying on runaway gain.
-    const float fbGain = pFb * (effectMode == 1 ? 0.965f : 0.985f);
+    const float fbGain = pFb * 1.18f;
     const float phaseSignR = (phaseInv && effectMode == 2) ? -1.0f : 1.0f;
 
     const float phaseInc = modHz / static_cast<float> (currentSampleRate);
@@ -164,6 +168,9 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     const float* inR = numInputCh > 1 ? buffer.getReadPointer (1) : inL;
 
     float blockPeak = 0.0f;
+    const float srHz = static_cast<float> (currentSampleRate);
+    const float smoothing = 1.0f - std::exp (-1.0f / (0.008f * srHz));
+    const float stages = isLong ? 4096.0f : 1024.0f;
 
     for (int i = 0; i < numSamples; ++i)
     {
@@ -214,6 +221,7 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
             modR = -shValue * 0.85f;
         }
 
+        if (externalCV != nullptr) modL = modR = juce::jlimit (-1.0f, 1.0f, externalCV[i]);
         const float delaySamplesL = juce::jlimit (
             4.0f, maxDelaySamples,
             (baseMs + modL * depthMs) * 0.001f * static_cast<float> (currentSampleRate));
@@ -221,10 +229,22 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
             4.0f, maxDelaySamples,
             (baseMs + chipOffsetMs + modR * depthMs) * 0.001f * static_cast<float> (currentSampleRate));
 
-        delayLineL.pushSample (0, preL + std::tanh (feedbackState[0] * fbGain));
-        delayLineR.pushSample (0, preR + std::tanh (feedbackState[1] * fbGain));
+        // Clock-dependent bandwidth and sample/hold approximate a BBD, not a circuit model.
+        const auto bbdInput = [&](int ch, float input, float delaySamples)
+        {
+            const float clock = stages * srHz / juce::jmax (4.0f, delaySamples);
+            const float cutoff = juce::jmin (srHz * 0.44f, clock * 0.22f);
+            const float a = 1.0f - std::exp (-6.2831853f * cutoff / srHz);
+            const float signal = input + std::tanh (feedbackState[ch] * fbGain);
+            bbdState[ch] += a * (signal - bbdState[ch]);
+            clockPhase[ch] += juce::jmin (1.0f, clock / srHz);
+            if (clockPhase[ch] >= 1.0f) { clockPhase[ch] -= 1.0f; heldSample[ch] = bbdState[ch]; }
+            return heldSample[ch];
+        };
+        delayLineL.pushSample (0, bbdInput (0, preL, delaySamplesL));
+        delayLineR.pushSample (0, bbdInput (1, preR, delaySamplesR));
 
-        const float smoothing = 1.0f - std::exp (-1.0f / (0.008f * static_cast<float> (currentSampleRate)));
+
         if (smoothDelay[0] == 0.0f) smoothDelay = { delaySamplesL, delaySamplesR };
         smoothDelay[0] += smoothing * (delaySamplesL - smoothDelay[0]);
         smoothDelay[1] += smoothing * (delaySamplesR - smoothDelay[1]);
@@ -247,8 +267,14 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         }
 
         // Asymmetric triode tube saturation in output + feedback loop
-        const float tubeL = triodeShape (rawL, pDrive);
-        const float tubeR = triodeShape (rawR, pDrive);
+        const auto tube = [&](int ch, float x)
+        {
+            const float mid = 0.5f * (tubePrev[ch] + x);
+            tubePrev[ch] = x;
+            return (1.0f - pDrive) * x + pDrive * 0.5f * (triodeShape (mid, pDrive) + triodeShape (x, pDrive));
+        };
+        const float tubeL = tube (0, rawL);
+        const float tubeR = tube (1, rawR);
 
         // DC blocker after asymmetric clipping
         const float dcL = tubeL - dcPrevIn[0] + dcR * dcPrevOut[0];
@@ -260,11 +286,24 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         dcPrevOut[1] = dcR_sig;
 
         // Lowpass COLOUR filter
-        const float filtL = colourFilterL.processSample (0, dcL);
-        const float filtR = colourFilterR.processSample (0, dcR_sig);
+        const float lowL = colourFilterL.processSample (0, dcL);
+        const float filtL = pColour >= 0.99f ? dcL : lowL;
+        const float lowR = colourFilterR.processSample (0, dcR_sig);
+        const float filtR = pColour >= 0.99f ? dcR_sig : lowR;
 
-        feedbackState[0] = filtL;
-        feedbackState[1] = filtR;
+        // Independent, gain-normalised tube stage in feedback. Above unity at
+        // the end of the knob travel, bounded by soft saturation.
+        const auto regenerate = [&](int ch, float x)
+        {
+            const float gain = 1.0f + pDrive * 4.0f;
+            const float bias = pDrive * 0.15f;
+            const float shaped = (std::tanh (gain * x + bias) - std::tanh (bias)) / gain;
+            const float hp = shaped - feedbackPrev[ch] + dcR * feedbackDC[ch];
+            feedbackPrev[ch] = shaped; feedbackDC[ch] = hp;
+            return juce::jlimit (-1.0f, 1.0f, hp);
+        };
+        feedbackState[0] = regenerate (0, rawL * (pColour < 0.99f ? 0.8f + 0.2f * pColour : 1.0f));
+        feedbackState[1] = regenerate (1, rawR * (pColour < 0.99f ? 0.8f + 0.2f * pColour : 1.0f));
 
         // Mix dry + wet (with right channel phase inversion for wide stereo chorus)
         const float mixL = (inL[i] * dryGain + filtL * wetGain) * pOutput;

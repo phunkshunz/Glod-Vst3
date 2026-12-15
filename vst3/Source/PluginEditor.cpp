@@ -198,6 +198,7 @@ void GlodAudioProcessorEditor::paint (juce::Graphics& g)
     g.fillEllipse (tubeArea.getRight() - 22.0f, tubeArea.getBottom() - 16.0f, 8.0f, 8.0f);
 
     if (page == 5) { g.setColour (juce::Colour (0xff29251f)); g.fillRect (210,250,600,26); g.setColour (juce::Colour (0xffd97706)); g.fillRect (210,250,static_cast<int>(600 * juce::jlimit(0.0f,1.0f,displayedEnv)),26); g.drawText ("OUTPUT PEAK",210,280,600,24,juce::Justification::centred); }
+    if (page == 4) { g.setColour (juce::Colour (0xff29251f)); g.drawText ("CV IN: enable the sidechain in your host to replace the internal LFO",34,420,getWidth()-68,24,juce::Justification::centred); }
     // Subtle divider lines
     g.setColour (juce::Colour (0x241c1a17));
     g.drawHorizontalLine (154, 34.0f, static_cast<float> (getWidth() - 34));
@@ -212,7 +213,7 @@ void GlodAudioProcessorEditor::resized()
     }
     std::array<juce::Slider*,9> s { &delayTimeSlider,&feedbackSlider,&driveSlider,&colourSlider,&inLevelSlider,&modFreqSlider,&cvLevelSlider,&mixSlider,&outputSlider };
     std::array<juce::Label*,9> l { &delayTimeLabel,&feedbackLabel,&driveLabel,&colourLabel,&inLevelLabel,&modFreqLabel,&cvLevelLabel,&mixLabel,&outputLabel };
-    const int masks[] = { 459, 483, 489, 412, 227, 256 };
+    const int masks[] = { 511, 511, 511, 412, 227, 0 };
     int n = 0;
     for (int i = 0; i < 9; ++i) {
         bool show = (masks[page] & (1 << i)) != 0;
@@ -224,7 +225,7 @@ void GlodAudioProcessorEditor::resized()
     rangeBox.setBounds (34,465,190,28);
     cvSourceBox.setBounds (240,465,220,28);
     phaseInvertButton.setBounds (480,465,220,28);
-    rangeBox.setVisible (page == 0 || page == 2);
-    cvSourceBox.setVisible (page == 1 || page == 2 || page == 4);
+    rangeBox.setVisible (page == 0 || page == 1 || page == 2);
+    cvSourceBox.setVisible (page == 0 || page == 1 || page == 2 || page == 4);
     phaseInvertButton.setVisible (page == 2);
 }

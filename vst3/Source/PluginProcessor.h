@@ -58,6 +58,8 @@ private:
         return juce::jlimit (-1.2f, 1.2f, (y - dcZero) * (0.94f - driveNorm * 0.14f));
     }
 
+    std::array<float, 2> bbdState {}, feedbackDC {}, feedbackPrev {}, tubePrev {};
+    std::array<float, 2> clockPhase {}, heldSample {};
     double currentSampleRate { 44100.0 };
 
     // Dual BBD delay lines (supports up to 1 second for smooth pitch-bending)
