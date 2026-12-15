@@ -128,16 +128,19 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     colourFilterL.setResonance (filterQ);
     colourFilterR.setResonance (filterQ);
 
-    // Distinct time windows for the three effect engines.
+    // BBD range switch is meaningful in Delay and Ensemble modes:
+    // 1024-stage character tops out around 20 ms, 4096-stage around 200 ms.
+    // Flanger remains in the short-delay domain regardless of BBD range.
     const float baseMs = effectMode == 1
-        ? (0.35f + std::pow (pTime, 1.5f) * 7.65f)
+        ? (0.20f + std::pow (pTime, 1.45f) * 9.80f)
         : effectMode == 2
-            ? (12.0f + std::pow (pTime, 1.3f) * 38.0f)
-            : (isLong ? (10.0f + std::pow (pTime, 1.45f) * 190.0f)
-                      : (1.0f + std::pow (pTime, 1.35f) * 19.0f));
-    const float maxModMs = effectMode == 1 ? 2.8f : effectMode == 2 ? 8.0f : (isLong ? 18.0f : 7.5f);
+            ? (isLong ? (10.0f + std::pow (pTime, 1.45f) * 190.0f)
+                      : (1.0f + std::pow (pTime, 1.35f) * 19.0f))
+            : (isLong ? (1.0f + std::pow (pTime, 1.45f) * 199.0f)
+                      : (0.15f + std::pow (pTime, 1.35f) * 19.85f));
+    const float maxModMs = effectMode == 1 ? 2.8f : effectMode == 2 ? 18.0f : (isLong ? 3.2f : 1.15f);
     const float depthMs = pCvLevel * maxModMs;
-    const float chipOffsetMs = effectMode == 2 ? 6.7f : isLong ? 3.2f : 1.15f;
+    const float chipOffsetMs = effectMode == 1 ? 0.15f : effectMode == 2 ? 6.7f : (isLong ? 3.2f : 1.15f);
 
     const float dryGain = std::cos (pDryWet * juce::MathConstants<float>::halfPi);
     const float wetGain = std::sin (pDryWet * juce::MathConstants<float>::halfPi) * 1.1f;
@@ -169,12 +172,13 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
             shValue = rng.nextFloat() * 2.0f - 1.0f;
         }
 
-        const float monoIn = 0.5f * (inL[i] + inR[i]);
-        const float preL = std::tanh (monoIn * inGain * 1.35f) / std::tanh (1.35f);
-        const float preR = preL;
+        // Preserve the stereo input image. Mono sources are duplicated naturally
+        // by the input-channel fallback above; never fold stereo to mono here.
+        const float preL = std::tanh (inL[i] * inGain * 1.35f) / std::tanh (1.35f);
+        const float preR = std::tanh (inR[i] * inGain * 1.35f) / std::tanh (1.35f);
 
-        // Envelope follower for analog drift & UI tube filament flicker
-        const float absIn = std::abs (preL);
+        // Envelope follower uses the mean channel energy for stable modulation.
+        const float absIn = 0.5f * (std::abs (preL) + std::abs (preR));
         envFollower = envFollower * 0.9992f + absIn * 0.0008f;
 
         float modL = 0.0f;
@@ -245,7 +249,7 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         if (numOutputCh > 1)
             outR[i] = mixR;
 
-        blockPeak = std::max (blockPeak, std::abs (mixL));
+        blockPeak = std::max (blockPeak, juce::jmax (std::abs (mixL), std::abs (mixR)));
     }
 
     uiEnvLevel.store (blockPeak, std::memory_order_relaxed);
