@@ -38,6 +38,7 @@ public:
 
     // Live UI telemetry (safe lock-free atomics for tube glow & LFO lamp)
     std::atomic<float> uiEnvLevel { 0.0f };
+    std::atomic<float> uiCorrelation { 0.0f }, uiSideFraction { 0.0f };
     std::atomic<float> uiLfoPhase { 0.0f };
 
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
@@ -81,6 +82,7 @@ private:
     // Feedback state & modulation oscillators
     std::array<float, 2> feedbackState { 0.0f, 0.0f };
     float lfoPhase { 0.0f };
+    double energyL = 0, energyR = 0, crossEnergy = 0, meterAlpha = 0;
     float shPhase { 0.0f };
     float shValue { 0.0f };
     float envFollower { 0.0f };

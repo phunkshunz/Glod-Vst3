@@ -54,6 +54,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout GlodAudioProcessor::createPa
 void GlodAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     currentSampleRate = sampleRate;
+    energyL = energyR = crossEnergy = 0;
+    meterAlpha = 1.0 - std::exp (-1.0 / (0.15 * sampleRate));
     juce::dsp::ProcessSpec spec { sampleRate, static_cast<juce::uint32> (samplesPerBlock), 1 };
 
     const int maxSamples = static_cast<int> (sampleRate * 1.1) + 64;
@@ -332,9 +334,19 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         if (numOutputCh > 1)
             outR[i] = mixR;
 
+        // 150 ms exponential averaging is independent of host buffer size.
+        energyL += meterAlpha * (mixL * mixL - energyL);
+        energyR += meterAlpha * (mixR * mixR - energyR);
+        crossEnergy += meterAlpha * (mixL * mixR - crossEnergy);
         blockPeak = std::max (blockPeak, juce::jmax (std::abs (mixL), std::abs (mixR)));
     }
 
+    const double norm = std::sqrt (energyL * energyR);
+    const double total = energyL + energyR;
+    const double correlation = norm > 1e-12 ? crossEnergy / norm : 0.0;
+    const double sideFraction = total > 1e-12 ? 0.5 - crossEnergy / total : 0.0;
+    uiCorrelation.store (static_cast<float> (juce::jlimit (-1.0, 1.0, correlation)), std::memory_order_relaxed);
+    uiSideFraction.store (static_cast<float> (juce::jlimit (0.0, 1.0, sideFraction)), std::memory_order_relaxed);
     uiEnvLevel.store (blockPeak, std::memory_order_relaxed);
     uiLfoPhase.store (lfoPhase, std::memory_order_relaxed);
 }

@@ -197,7 +197,28 @@ void GlodAudioProcessorEditor::paint (juce::Graphics& g)
     g.setColour (juce::Colour (0xfff59e0b).withAlpha (pulse));
     g.fillEllipse (tubeArea.getRight() - 22.0f, tubeArea.getBottom() - 16.0f, 8.0f, 8.0f);
 
-    if (page == 5) { g.setColour (juce::Colour (0xff29251f)); g.fillRect (210,250,600,26); g.setColour (juce::Colour (0xffd97706)); g.fillRect (210,250,static_cast<int>(600 * juce::jlimit(0.0f,1.0f,displayedEnv)),26); g.drawText ("OUTPUT PEAK",210,280,600,24,juce::Justification::centred); }
+    if (page == 5)
+    {
+        const auto corr = audioProcessor.uiCorrelation.load (std::memory_order_relaxed);
+        const auto side = audioProcessor.uiSideFraction.load (std::memory_order_relaxed);
+        const int left = (getWidth() - 560) / 2;
+        g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
+        auto meter = [&] (int y, const juce::String& label, float value, bool bipolar)
+        {
+            g.setColour (juce::Colour (0xff29251f));
+            g.drawText (label, left, y, 195, 24, juce::Justification::centredLeft);
+            const int x = left + 200;
+            g.fillRect (x, y, 360, 24);
+            const int origin = bipolar ? 180 : 0;
+            const int end = origin + juce::roundToInt (value * (360 - origin));
+            g.setColour (juce::Colour (value < 0 ? 0xffe45a41 : 0xffed9826));
+            g.fillRect (x + std::min (origin, end), y, std::abs (end - origin), 24);
+            if (bipolar) { g.setColour (juce::Colours::white); g.fillRect (x + origin, y, 1, 24); }
+        };
+        meter (220, "OUTPUT PEAK", juce::jlimit (0.0f, 1.0f, displayedEnv), false);
+        meter (270, "CORRELATION   " + juce::String (corr, 2), corr, true);
+        meter (320, "SIDE ENERGY   " + juce::String (side * 100.0f, 1) + "%", side, false);
+    }
     if (page == 4) { g.setColour (juce::Colour (0xff29251f)); g.drawText ("CV IN: enable the sidechain in your host to replace the internal LFO",34,420,getWidth()-68,24,juce::Justification::centred); }
     if (page < 3) {
         const char* descriptions[] = { "BBD CLOCK / SHORT & LONG / REGENERATIVE ECHO", "SHORT MODULATED BBD / COMB FILTER / REGENERATION", "STEREO ENSEMBLE / SIX TAPS / PHASE MATRIX" };
