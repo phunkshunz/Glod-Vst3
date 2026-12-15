@@ -16,6 +16,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout GlodAudioProcessor::createPa
 
     params.push_back (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID { "delayTime", 1 }, "Delay Time", 0.0f, 1.0f, 0.42f));
+    params.push_back (std::make_unique<juce::AudioParameterChoice> (
+        juce::ParameterID { "effectMode", 1 }, "Effect Mode",
+        juce::StringArray { "BBD Delay", "Flanger", "Vintage Ensemble" }, 0));
     params.push_back (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID { "feedback", 1 }, "Feedback", 0.0f, 1.0f, 0.32f));
     params.push_back (std::make_unique<juce::AudioParameterFloat> (
@@ -102,6 +105,7 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         buffer.clear (ch, 0, numSamples);
 
     const float pTime     = apvts.getRawParameterValue ("delayTime")->load();
+    const int effectMode  = static_cast<int> (apvts.getRawParameterValue ("effectMode")->load());
     const float pFb       = apvts.getRawParameterValue ("feedback")->load();
     const float pDrive    = apvts.getRawParameterValue ("overdrive")->load();
     const float pColour   = apvts.getRawParameterValue ("colour")->load();
@@ -124,17 +128,21 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     colourFilterL.setResonance (filterQ);
     colourFilterR.setResonance (filterQ);
 
-    const float baseMs = isLong
-        ? (10.0f + std::pow (pTime, 1.45f) * 190.0f)
-        : (1.0f + std::pow (pTime, 1.35f) * 19.0f);
-    const float maxModMs = isLong ? 18.0f : 7.5f;
+    // Distinct time windows for the three effect engines.
+    const float baseMs = effectMode == 1
+        ? (0.35f + std::pow (pTime, 1.5f) * 7.65f)
+        : effectMode == 2
+            ? (12.0f + std::pow (pTime, 1.3f) * 38.0f)
+            : (isLong ? (10.0f + std::pow (pTime, 1.45f) * 190.0f)
+                      : (1.0f + std::pow (pTime, 1.35f) * 19.0f));
+    const float maxModMs = effectMode == 1 ? 2.8f : effectMode == 2 ? 8.0f : (isLong ? 18.0f : 7.5f);
     const float depthMs = pCvLevel * maxModMs;
-    const float chipOffsetMs = isLong ? 3.2f : 1.15f;
+    const float chipOffsetMs = effectMode == 2 ? 6.7f : isLong ? 3.2f : 1.15f;
 
     const float dryGain = std::cos (pDryWet * juce::MathConstants<float>::halfPi);
     const float wetGain = std::sin (pDryWet * juce::MathConstants<float>::halfPi) * 1.1f;
-    const float fbGain = pFb * 1.02f;
-    const float phaseSignR = phaseInv ? -1.0f : 1.0f;
+    const float fbGain = pFb * (effectMode == 1 ? 0.96f : 1.02f);
+    const float phaseSignR = (phaseInv || effectMode == 2) ? -1.0f : 1.0f;
 
     const float phaseInc = modHz / static_cast<float> (currentSampleRate);
     const float fastInc = (5.2f + modHz * 0.45f) / static_cast<float> (currentSampleRate);
