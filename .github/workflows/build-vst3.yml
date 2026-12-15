@@ -38,7 +38,7 @@ jobs:
           plutil -lint "$plugin/Contents/Info.plist"
           codesign --force --deep --sign - "$plugin"
           codesign --verify --strict --deep "$plugin"
-          cp Install_GLOD.command README.md MANUAL.md CHANGELOG.md REQUIREMENTS_MATRIX.md package/
+          cp Install_GLOD.command README.md MANUAL.md CHANGELOG.md TEST_RESULTS.md REQUIREMENTS_MATRIX.md package/
           chmod +x package/*.command
           bash -n package/Install_GLOD.command
           HOME="$RUNNER_TEMP/fixture" bash package/Install_GLOD.command

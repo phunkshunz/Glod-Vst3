@@ -47,6 +47,8 @@ struct Chip {
                          (index - std::floor(index));
   }
   void push(float x, float ms, float stages, float sr, float jitter) {
+    if (delay == 0)
+      delay = ms * .001f * sr;
     delay += ((ms * .001f * sr) - delay) * std::min(1.f, 500 / sr);
     float clock = stages * sr / std::max(delay, 1.f);
     float a = 1 - std::exp(-tau * std::min(.43f, clock * .21f / sr));
@@ -147,6 +149,7 @@ struct Engine {
           previous[] = {chips[0].ret, chips[1].ret};
     float offsets[] = {p.offset1, p.offset2, p.offset3,
                        p.offset4, p.offset5, p.offset6};
+    float mixMod = 0;
     for (int i = 0; i < 2; ++i) {
       auto &c = chips[i];
       float t = phase + p.phase + i * p.stereo;
@@ -162,11 +165,18 @@ struct Engine {
       auto patch = [&](int dst) {
         return int(p.target) == dst ? mod * s.amount : 0.f;
       };
+      mixMod += patch(5) * .5f;
       float drive = sat(s.overdrive + patch(3)),
             colour = sat(s.colour + patch(2));
-      float feedback = sat(s.feedback + patch(1)) * 1.28f;
+      float feedback = sat(s.feedback + patch(1)) * 1.18f;
+      // Compensate small-signal gain of the feedback triode, preserving
+      // deliberate regeneration only near the top of the control.
+      float slope = (1 + 8 * drive) * (1 + 2 * drive) * s.trim;
+      if (p.tubePath != 1)
+        feedback /= std::max(1.f, 1 + s.tubeMix * (slope - 1));
       if (mode == 1)
-        feedback = (p.negative ? -1 : 1) * (feedback + p.resonance * .28f);
+        feedback =
+            (p.negative ? -1 : 1) * (feedback * (1 + p.resonance * .28f));
       float ms = sat(base + patch(4) * maxMs +
                          mod * s.cvLevel *
                              (mode == 1   ? 3
@@ -176,7 +186,8 @@ struct Engine {
       float input =
           in[i] * s.inLevel * 1.6f + previous[p.cross ? 1 - i : i] * feedback;
       c.push(input, ms, p.range ? 4096 : 1024, sr,
-             p.imperfection * .0002f * noise());
+             p.imperfection * .0002f * noise() *
+                 std::min(1.f, 4 * std::abs(input)));
       float raw = c.read(c.delay);
       if (mode == 2) {
         raw = 0;
@@ -205,11 +216,7 @@ struct Engine {
     }
     float mid = .5f * (wet[0] + wet[1]),
           diff = .5f * (wet[0] - wet[1]) * s.width;
-    float mix =
-        sat(s.dryWet +
-            (p.target == 5
-                 ? s.amount * (ext ? sat(cv, -1, 1) : wave(phase, int(p.shape)))
-                 : 0));
+    float mix = sat(s.dryWet + mixMod);
     auto out = [&](float x, float y) {
       float v = (x * (1 - mix) + y * mix) * s.output;
       return std::abs(v) < .9f
