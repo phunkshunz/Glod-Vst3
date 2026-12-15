@@ -34,7 +34,7 @@ private:
     juce::Label delayTimeLabel, feedbackLabel, driveLabel, colourLabel;
     juce::Label inLevelLabel, modFreqLabel, cvLevelLabel, mixLabel, outputLabel;
 
-    juce::ComboBox rangeBox, cvSourceBox;
+    juce::ComboBox modeBox, rangeBox, cvSourceBox;
     juce::ToggleButton phaseInvertButton { "Motfas / Phase Inv." };
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
@@ -43,7 +43,7 @@ private:
 
     std::unique_ptr<SliderAttachment> delayTimeAtt, feedbackAtt, driveAtt, colourAtt;
     std::unique_ptr<SliderAttachment> inLevelAtt, modFreqAtt, cvLevelAtt, mixAtt, outputAtt;
-    std::unique_ptr<ComboAttachment>  rangeAtt, cvSourceAtt;
+    std::unique_ptr<ComboAttachment>  modeAtt, rangeAtt, cvSourceAtt;
     std::unique_ptr<ButtonAttachment> phaseInvertAtt;
 
     float displayedEnv { 0.0f };
