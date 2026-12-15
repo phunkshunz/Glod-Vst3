@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SRC="$SCRIPT_DIR/GLOD.vst3"
@@ -7,31 +7,34 @@ DEST_DIR="$HOME/Library/Audio/Plug-Ins/VST3"
 DEST="$DEST_DIR/GLOD.vst3"
 
 echo "========================================="
-echo "  GLÖD VST3 — macOS Installer"
+echo "  GLÖD VST3 — macOS Universal Installer"
 echo "========================================="
 
-if [ ! -d "$SRC" ]; then
-  echo "ERROR: Hittade inte GLOD.vst3 i samma mapp som detta skript!"
-  echo "Se till att install-mac.command ligger bredvid GLOD.vst3."
-  echo ""
-  read -n 1 -s -r -p "Tryck valfri tangent för att stänga..."
+if [ ! -d "$SRC/Contents" ] || [ ! -f "$SRC/Contents/Info.plist" ] || [ ! -f "$SRC/Contents/MacOS/GLOD" ]; then
+  echo "ERROR: GLOD.vst3 saknas eller är ofullständig."
+  echo "Lägg install-mac.command bredvid GLOD.vst3 från samma GitHub-artifact."
   exit 1
 fi
 
+ARCHS="$(lipo -archs "$SRC/Contents/MacOS/GLOD")"
+echo "Paketets arkitekturer: $ARCHS"
+[[ " $ARCHS " == *" arm64 "* ]] || { echo "ERROR: arm64 saknas."; exit 1; }
+[[ " $ARCHS " == *" x86_64 "* ]] || { echo "ERROR: x86_64 saknas."; exit 1; }
+plutil -lint "$SRC/Contents/Info.plist"
+
 mkdir -p "$DEST_DIR"
 rm -rf "$DEST"
-cp -R "$SRC" "$DEST"
-
-# Remove macOS Gatekeeper quarantine flag so DAWs load the plugin
+ditto "$SRC" "$DEST"
 xattr -cr "$DEST" 2>/dev/null || true
-
-# Ad-hoc codesign (required for Apple Silicon arm64 DAWs)
-codesign --force --deep --sign - "$DEST" 2>/dev/null || true
+codesign --force --deep --sign - "$DEST"
+codesign --verify --deep --strict "$DEST"
 
 echo ""
-echo "KLART! GLOD.vst3 installerades i:"
+echo "Installerad VST3:"
 echo "  $DEST"
+echo "Binär:"
+file "$DEST/Contents/MacOS/GLOD"
 echo ""
-echo "Starta om din DAW eller gör en Rescan VST3-mappar."
-echo ""
-read -n 1 -s -r -p "Tryck valfri tangent för att stänga..."
+echo "I Bitwig: Settings → Locations → Plug-in Locations."
+echo "Kontrollera att denna sökväg finns: $DEST_DIR"
+echo "Kör därefter Rescan. Stäng Bitwig helt före omsökning."
