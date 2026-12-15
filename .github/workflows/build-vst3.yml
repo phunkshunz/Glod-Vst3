@@ -1,62 +1,56 @@
-name: Build GLÖD VST3 (macOS Universal)
-
+name: GLOD Universal VST3
 on:
-  push:
-    branches: [ main, master, rebuild/glod-multimode-effects ]
   pull_request:
-    branches: [ main, master ]
+    branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
-
+permissions:
+  contents: read
+concurrency:
+  group: GLOD-macos
+  cancel-in-progress: false
 jobs:
-  build-macos:
-    name: Build GLÖD VST3 (macOS Universal arm64 + x86_64)
+  mac:
     runs-on: macos-latest
-
+    timeout-minutes: 45
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Configure CMake (explicit Universal Binary)
-        shell: bash
+      - uses: actions/checkout@v4
+      - name: DSP tests
         run: |
-          cmake -S vst3 -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
-
-      - name: Build VST3 plugin
-        shell: bash
-        run: cmake --build build --config Release --target GLOD_VST3 -j 4
-
-      - name: Verify Intel + Apple Silicon architectures
-        shell: bash
+          for f in tests/*.cpp; do
+            clang++ -std=c++17 -O2 "$f" -o "$RUNNER_TEMP/test"
+            "$RUNNER_TEMP/test"
+          done
+      - name: Compile
         run: |
-          VST3_PATH="$(find build -type d -name "GLOD.vst3" -print -quit)"
-          if [ -z "$VST3_PATH" ]; then
-            echo "ERROR: GLOD.vst3 not found after build!"
-            exit 1
-          fi
-          BINARY="$VST3_PATH/Contents/MacOS/GLOD"
-          test -f "$BINARY"
-          ARCHS="$(lipo -archs "$BINARY")"
-          echo "Built architectures: $ARCHS"
-          [[ " $ARCHS " == *" x86_64 "* ]] || { echo "ERROR: Intel x86_64 slice missing"; exit 1; }
-          [[ " $ARCHS " == *" arm64 "* ]] || { echo "ERROR: Apple Silicon arm64 slice missing"; exit 1; }
-          plutil -lint "$VST3_PATH/Contents/Info.plist"
-
-      - name: Collect GLOD.vst3 & install-mac.command
-        shell: bash
+          cmake -S vst3 -B build -DCMAKE_BUILD_TYPE=Release '-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64' -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
+          cmake --build build --target GLOD_VST3 --parallel 3
+      - name: Verify and package
         run: |
-          set -e
-          mkdir -p dist-vst3
-          VST3_PATH="$(find build -type d -name "GLOD.vst3" -print -quit)"
-          cp -R "$VST3_PATH" dist-vst3/GLOD.vst3
-          codesign --force --deep --sign - dist-vst3/GLOD.vst3
-          cp vst3/install-mac.command dist-vst3/install-mac.command
-          chmod +x dist-vst3/install-mac.command
-          test -x dist-vst3/install-mac.command
-          ls -la dist-vst3
-
-      - name: Upload macOS VST3 Artifact
-        uses: actions/upload-artifact@v4
+          set -euo pipefail
+          mkdir package
+          plugin="package/GLOD.vst3"
+          ditto "build/GLOD_artefacts/Release/VST3/GLOD.vst3" "$plugin"
+          bin="$plugin/Contents/MacOS/GLOD"
+          lipo -verify_arch x86_64 arm64 "$bin"
+          otool -arch all -l "$bin" | grep -E 'minos|LC_VERSION_MIN_MACOSX'
+          plutil -lint "$plugin/Contents/Info.plist"
+          codesign --force --deep --sign - "$plugin"
+          codesign --verify --strict --deep "$plugin"
+          cp Install_GLOD.command README.md MANUAL.md CHANGELOG.md REQUIREMENTS_MATRIX.md package/
+          chmod +x package/*.command
+          bash -n package/Install_GLOD.command
+          HOME="$RUNNER_TEMP/fixture" bash package/Install_GLOD.command
+          HOME="$RUNNER_TEMP/fixture" bash package/Install_GLOD.command
+          ditto -c -k --keepParent package GLOD-macOS.zip
+      - uses: actions/upload-artifact@v4
         with:
-          name: GLOD-macOS-VST3-Universal
-          path: dist-vst3/
+          name: GLOD-Universal
+          path: GLOD-macOS.zip
           if-no-files-found: error
+      - name: Validate VST3
+        run: |
+          curl -fLsS https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip -o "$RUNNER_TEMP/pluginval.zip"
+          ditto -x -k "$RUNNER_TEMP/pluginval.zip" "$RUNNER_TEMP"
+          "$RUNNER_TEMP/pluginval.app/Contents/MacOS/pluginval" --strictness-level 5 --validate "$PWD/package/GLOD.vst3"
