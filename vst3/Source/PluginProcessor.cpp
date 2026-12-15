@@ -77,6 +77,8 @@ void GlodAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     shPhase = 0.0f;
     shValue = 0.0f;
     envFollower = 0.0f;
+    fastChorusPhase = 0.0f;
+    rng.setSeedRandomly();
 }
 
 void GlodAudioProcessor::releaseResources()
@@ -120,7 +122,8 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 
     const float inGain = pInLevel < 0.01f ? 0.0f : std::pow (pInLevel, 1.35f) * 3.0f;
     const float modHz = 0.1f * std::pow (300.0f, pModFreq);
-    const float colourHz = 180.0f * std::pow (15000.0f / 180.0f, pColour);
+    const float colourHz = juce::jlimit (40.0f, static_cast<float> (sampleRate * 0.45),
+                                         180.0f * std::pow (15000.0f / 180.0f, pColour));
     const float filterQ = 0.8f + pFb * 1.9f;
 
     colourFilterL.setCutoffFrequency (colourHz);
@@ -144,7 +147,9 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 
     const float dryGain = std::cos (pDryWet * juce::MathConstants<float>::halfPi);
     const float wetGain = std::sin (pDryWet * juce::MathConstants<float>::halfPi) * 1.1f;
-    const float fbGain = pFb * (effectMode == 1 ? 0.96f : 1.02f);
+    // Keep the feedback loop below unity; the asymmetric tube stage supplies
+    // the nonlinear regeneration character without relying on runaway gain.
+    const float fbGain = pFb * (effectMode == 1 ? 0.965f : 0.985f);
     const float phaseSignR = (phaseInv || effectMode == 2) ? -1.0f : 1.0f;
 
     const float phaseInc = modHz / static_cast<float> (currentSampleRate);

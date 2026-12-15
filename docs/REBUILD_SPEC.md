@@ -33,6 +33,10 @@ Develop the existing BBD/tube-inspired delay processor into a cohesive effect sy
 
 ## UI direction
 
+The native editor is organised as six persistent workspaces: DELAY, FLANGER, ENSEMBLE, TUBE, MODULATION and SCOPE. The first three select the corresponding audible effect mode; the remaining workspaces expose shared sound-shaping and monitoring controls without silently changing the selected effect.
+
+## UI direction
+
 - Persistent top bar: preset browser, undo/redo where feasible, A/B, bypass, power and language.
 - Workspace tabs: Delay, Flanger, Ensemble, Tube, Modulation, Patcher, Scope.
 - Large central signal visualisation changes by workspace.
@@ -74,7 +78,7 @@ Develop the existing BBD/tube-inspired delay processor into a cohesive effect sy
 
 - Existing DSP already has stereo delay lines, colour low-pass filters, asymmetric tube-style shaping, feedback state and modulation oscillators.
 - Existing parameter set is limited to delay time, feedback, drive, colour, input, LFO rate, modulation depth, mix, output, BBD range, CV source and phase invert.
-- Existing editor is a single surface with nine knobs and two selectors; the full tabbed workspace/patcher/preset system is not yet implemented.
+- The native editor now has six tabbed workspaces with mode-linked Delay/Flanger/Ensemble tabs, dedicated Tube and Modulation control pages, and a live output/LFO monitor page. The full assignable patcher, preset browser and full stereo correlation scope remain outstanding.
 - Current processor exposes one main stereo input and output bus.
 
 These are rebuild tasks, not claims that the current plugin already supports them.
