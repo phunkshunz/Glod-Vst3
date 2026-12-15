@@ -33,7 +33,8 @@ jobs:
           plugin="package/GLOD.vst3"
           ditto "build/GLOD_artefacts/Release/VST3/GLOD.vst3" "$plugin"
           bin="$plugin/Contents/MacOS/GLOD"
-          lipo -verify_arch x86_64 arm64 "$bin"
+          lipo -archs "$bin"
+          lipo "$bin" -verify_arch x86_64 arm64
           otool -arch all -l "$bin" | grep -E 'minos|LC_VERSION_MIN_MACOSX'
           plutil -lint "$plugin/Contents/Info.plist"
           codesign --force --deep --sign - "$plugin"
