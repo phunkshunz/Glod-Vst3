@@ -20,7 +20,7 @@ juce_add_plugin(GLOD
     BUNDLE_ID "com.glodaudio.glod"
     PLUGIN_MANUFACTURER_CODE Glod
     PLUGIN_CODE Gld1
-    FORMATS VST3 Standalone
+    FORMATS VST3
     PRODUCT_NAME "GLOD"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
