@@ -35,6 +35,8 @@ private:
     juce::Label inLevelLabel, modFreqLabel, cvLevelLabel, mixLabel, outputLabel;
 
     juce::ComboBox modeBox, rangeBox, cvSourceBox;
+    std::array<juce::TextButton, 6> tabs;
+    int page = 0;
     juce::ToggleButton phaseInvertButton { "Motfas / Phase Inv." };
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;

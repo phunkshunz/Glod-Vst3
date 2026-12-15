@@ -80,6 +80,7 @@ private:
     float envFollower { 0.0f };
     float fastChorusPhase { 0.0f };
 
+    std::array<float, 2> smoothDelay { 0.0f, 0.0f };
     juce::Random rng;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GlodAudioProcessor)

@@ -100,7 +100,15 @@ GlodAudioProcessorEditor::GlodAudioProcessorEditor (GlodAudioProcessor& p)
     cvSourceAtt    = std::make_unique<ComboAttachment>  (apvts, "cvSource", cvSourceBox);
     phaseInvertAtt = std::make_unique<ButtonAttachment> (apvts, "phaseInvert", phaseInvertButton);
 
-    setSize (680, 440);
+    const char* names[] = { "DELAY", "FLANGER", "ENSEMBLE", "TUBE", "MODULATION", "SCOPE" };
+    for (int i = 0; i < 6; ++i)
+    {
+        tabs[i].setButtonText (names[i]);
+        tabs[i].onClick = [this, i] { page = i; if (i < 3) modeBox.setSelectedId (i + 1, juce::sendNotificationSync); resized(); repaint(); };
+        addAndMakeVisible (tabs[i]);
+    }
+    page = juce::jlimit (0, 2, modeBox.getSelectedId() - 1);
+    setSize (900, 520);
     startTimerHz (30);
 }
 
@@ -113,7 +121,7 @@ GlodAudioProcessorEditor::~GlodAudioProcessorEditor()
 void GlodAudioProcessorEditor::setupKnob (juce::Slider& slider, juce::Label& label, const juce::String& name)
 {
     slider.setSliderStyle (juce::Slider::RotaryVerticalDrag);
-    slider.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+    slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 70, 18);
     addAndMakeVisible (slider);
 
     label.setText (name, juce::dontSendNotification);
@@ -127,7 +135,7 @@ void GlodAudioProcessorEditor::timerCallback()
 {
     displayedEnv = displayedEnv * 0.72f + audioProcessor.uiEnvLevel.load (std::memory_order_relaxed) * 0.28f;
     displayedLfo = audioProcessor.uiLfoPhase.load (std::memory_order_relaxed);
-    repaint (24, 62, getWidth() - 48, 86);
+    repaint();
 }
 
 void GlodAudioProcessorEditor::paint (juce::Graphics& g)
@@ -189,6 +197,7 @@ void GlodAudioProcessorEditor::paint (juce::Graphics& g)
     g.setColour (juce::Colour (0xfff59e0b).withAlpha (pulse));
     g.fillEllipse (tubeArea.getRight() - 22.0f, tubeArea.getBottom() - 16.0f, 8.0f, 8.0f);
 
+    if (page == 5) { g.setColour (juce::Colour (0xff29251f)); g.fillRect (210,250,600,26); g.setColour (juce::Colour (0xffd97706)); g.fillRect (210,250,static_cast<int>(600 * juce::jlimit(0.0f,1.0f,displayedEnv)),26); g.drawText ("OUTPUT PEAK",210,280,600,24,juce::Justification::centred); }
     // Subtle divider lines
     g.setColour (juce::Colour (0x241c1a17));
     g.drawHorizontalLine (154, 34.0f, static_cast<float> (getWidth() - 34));
@@ -197,39 +206,25 @@ void GlodAudioProcessorEditor::paint (juce::Graphics& g)
 
 void GlodAudioProcessorEditor::resized()
 {
-    modeBox.setBounds (getWidth() - 360, 22, 184, 26);
-    rangeBox.setBounds (getWidth() - 168, 22, 134, 26);
-
-    const int leftPad = 36;
-    const int knobW = 92;
-    const int knobH = 74;
-    const int gapX = 28;
-
-    auto placeRow = [&] (int y, std::vector<std::pair<juce::Slider*, juce::Label*>> items)
-    {
-        for (size_t i = 0; i < items.size(); ++i)
-        {
-            const int x = leftPad + static_cast<int> (i) * (knobW + gapX);
-            items[i].first->setBounds (x, y, knobW, knobH);
-            items[i].second->setBounds (x, y + knobH - 2, knobW, 18);
-        }
-    };
-
-    placeRow (166, {
-        { &delayTimeSlider, &delayTimeLabel },
-        { &feedbackSlider,  &feedbackLabel },
-        { &driveSlider,     &driveLabel },
-        { &colourSlider,    &colourLabel },
-        { &outputSlider,    &outputLabel }
-    });
-
-    placeRow (272, {
-        { &inLevelSlider, &inLevelLabel },
-        { &modFreqSlider, &modFreqLabel },
-        { &cvLevelSlider, &cvLevelLabel },
-        { &mixSlider,     &mixLabel }
-    });
-
-    cvSourceBox.setBounds (36, 392, 200, 28);
-    phaseInvertButton.setBounds (256, 392, 190, 28);
+    for (int i = 0; i < 6; ++i) {
+        tabs[i].setBounds (34 + i * 139, 150, 130, 30);
+        tabs[i].setColour (juce::TextButton::buttonColourId, juce::Colour (i == page ? 0xffa45a22 : 0xff29251f));
+    }
+    std::array<juce::Slider*,9> s { &delayTimeSlider,&feedbackSlider,&driveSlider,&colourSlider,&inLevelSlider,&modFreqSlider,&cvLevelSlider,&mixSlider,&outputSlider };
+    std::array<juce::Label*,9> l { &delayTimeLabel,&feedbackLabel,&driveLabel,&colourLabel,&inLevelLabel,&modFreqLabel,&cvLevelLabel,&mixLabel,&outputLabel };
+    const int masks[] = { 459, 483, 489, 412, 227, 256 };
+    int n = 0;
+    for (int i = 0; i < 9; ++i) {
+        bool show = (masks[page] & (1 << i)) != 0;
+        s[i]->setVisible (show); l[i]->setVisible (show);
+        if (show) { int x = 34 + (n % 6) * 138, y = 208 + (n / 6) * 120;
+            l[i]->setBounds (x,y,128,20); s[i]->setBounds (x,y+20,128,100); ++n; }
+    }
+    modeBox.setBounds (getWidth()-220,22,186,26);
+    rangeBox.setBounds (34,465,190,28);
+    cvSourceBox.setBounds (240,465,220,28);
+    phaseInvertButton.setBounds (480,465,220,28);
+    rangeBox.setVisible (page == 0 || page == 2);
+    cvSourceBox.setVisible (page == 1 || page == 2 || page == 4);
+    phaseInvertButton.setVisible (page == 2);
 }
