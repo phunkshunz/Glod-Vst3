@@ -68,6 +68,11 @@ GlodAudioProcessorEditor::GlodAudioProcessorEditor (GlodAudioProcessor& p)
     setupKnob (mixSlider,       mixLabel,       "MIX");
     setupKnob (outputSlider,    outputLabel,    "OUT");
 
+    modeBox.addItem ("BBD DELAY", 1);
+    modeBox.addItem ("FLANGER", 2);
+    modeBox.addItem ("VINTAGE ENSEMBLE", 3);
+    addAndMakeVisible (modeBox);
+
     rangeBox.addItem ("1024 (20 ms)", 1);
     rangeBox.addItem ("4096 (200 ms)", 2);
     addAndMakeVisible (rangeBox);
@@ -90,6 +95,7 @@ GlodAudioProcessorEditor::GlodAudioProcessorEditor (GlodAudioProcessor& p)
     cvLevelAtt     = std::make_unique<SliderAttachment> (apvts, "cvLevel", cvLevelSlider);
     mixAtt         = std::make_unique<SliderAttachment> (apvts, "dryWet", mixSlider);
     outputAtt      = std::make_unique<SliderAttachment> (apvts, "output", outputSlider);
+    modeAtt        = std::make_unique<ComboAttachment>  (apvts, "effectMode", modeBox);
     rangeAtt       = std::make_unique<ComboAttachment>  (apvts, "range", rangeBox);
     cvSourceAtt    = std::make_unique<ComboAttachment>  (apvts, "cvSource", cvSourceBox);
     phaseInvertAtt = std::make_unique<ButtonAttachment> (apvts, "phaseInvert", phaseInvertButton);
@@ -191,6 +197,7 @@ void GlodAudioProcessorEditor::paint (juce::Graphics& g)
 
 void GlodAudioProcessorEditor::resized()
 {
+    modeBox.setBounds (getWidth() - 360, 22, 184, 26);
     rangeBox.setBounds (getWidth() - 168, 22, 134, 26);
 
     const int leftPad = 36;
