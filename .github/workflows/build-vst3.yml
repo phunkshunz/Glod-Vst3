@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: glod-vst3-${{ github.event.pull_request.number || github.ref }}
+  group: glod-vst3-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
