@@ -199,6 +199,11 @@ void GlodAudioProcessorEditor::paint (juce::Graphics& g)
 
     if (page == 5) { g.setColour (juce::Colour (0xff29251f)); g.fillRect (210,250,600,26); g.setColour (juce::Colour (0xffd97706)); g.fillRect (210,250,static_cast<int>(600 * juce::jlimit(0.0f,1.0f,displayedEnv)),26); g.drawText ("OUTPUT PEAK",210,280,600,24,juce::Justification::centred); }
     if (page == 4) { g.setColour (juce::Colour (0xff29251f)); g.drawText ("CV IN: enable the sidechain in your host to replace the internal LFO",34,420,getWidth()-68,24,juce::Justification::centred); }
+    if (page < 3) {
+        const char* descriptions[] = { "BBD CLOCK / SHORT & LONG / REGENERATIVE ECHO", "SHORT MODULATED BBD / COMB FILTER / REGENERATION", "STEREO ENSEMBLE / SIX TAPS / PHASE MATRIX" };
+        g.setColour (juce::Colour (0xff5e564a)); g.setFont (juce::FontOptions (12.0f,juce::Font::bold));
+        g.drawText (descriptions[page],34,183,getWidth()-68,22,juce::Justification::centredLeft);
+    }
     // Subtle divider lines
     g.setColour (juce::Colour (0x241c1a17));
     g.drawHorizontalLine (154, 34.0f, static_cast<float> (getWidth() - 34));

@@ -60,6 +60,10 @@ private:
 
     std::array<float, 2> bbdState {}, feedbackDC {}, feedbackPrev {}, tubePrev {};
     std::array<float, 2> clockPhase {}, heldSample {};
+    std::array<float, 2> antiAlias2 {}, reconstruction {}, feedbackColour {};
+    std::array<float, 2> previousInput {}, clockPrevious {};
+    std::array<float, 9> smoothed {};
+    bool smoothingReady = false;
     double currentSampleRate { 44100.0 };
 
     // Dual BBD delay lines (supports up to 1 second for smooth pitch-bending)

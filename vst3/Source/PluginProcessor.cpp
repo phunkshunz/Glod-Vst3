@@ -72,6 +72,7 @@ void GlodAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     colourFilterR.reset();
 
     feedbackState = { 0.0f, 0.0f };
+    antiAlias2.fill (0); reconstruction.fill (0); feedbackColour.fill (0); previousInput.fill (0); clockPrevious.fill (0); smoothingReady = false;
     bbdState.fill (0); feedbackDC.fill (0); feedbackPrev.fill (0); tubePrev.fill (0); clockPhase.fill (0); heldSample.fill (0);
     dcPrevIn = { 0.0f, 0.0f };
     dcPrevOut = { 0.0f, 0.0f };
@@ -127,7 +128,7 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 
     const float inGain = pInLevel < 0.01f ? 0.0f : std::pow (pInLevel, 1.35f) * 3.0f;
     const float modHz = 0.1f * std::pow (300.0f, pModFreq);
-    const float colourHz = juce::jlimit (40.0f, static_cast<float> (currentSampleRate * 0.45),
+    const float colourHz = juce::jlimit (20.0f, static_cast<float> (currentSampleRate * 0.45),
                                          25.0f * std::pow (22000.0f / 25.0f, pColour));
     const float filterQ = 0.707f;
 
@@ -154,7 +155,7 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     const float wetGain = std::sin (pDryWet * juce::MathConstants<float>::halfPi) * 1.1f;
     // Keep the feedback loop below unity; the asymmetric tube stage supplies
     // the nonlinear regeneration character without relying on runaway gain.
-    const float fbGain = pFb * 1.18f;
+    const float fbGain = pFb * 1.35f;
     const float phaseSignR = (phaseInv && effectMode == 2) ? -1.0f : 1.0f;
 
     const float phaseInc = modHz / static_cast<float> (currentSampleRate);
@@ -171,10 +172,15 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     const float srHz = static_cast<float> (currentSampleRate);
     const float smoothing = 1.0f - std::exp (-1.0f / (0.008f * srHz));
     const float stages = isLong ? 4096.0f : 1024.0f;
+    const float colourA = 1.0f - std::exp (-6.2831853f * colourHz / srHz);
+    const float smoothA = 1.0f - std::exp (-1.0f / (0.015f * srHz));
+    const std::array<float,9> targets { pTime,pFb,pDrive,pColour,pInLevel,pModFreq,pCvLevel,pDryWet,pOutput };
+    if (! smoothingReady) { smoothed = targets; smoothingReady = true; }
 
     for (int i = 0; i < numSamples; ++i)
     {
-        lfoPhase += phaseInc;
+        for (size_t k=0;k<smoothed.size();++k) smoothed[k] += smoothA * (targets[k]-smoothed[k]);
+        lfoPhase += (0.1f * std::pow (300.0f, smoothed[5])) / srHz;
         if (lfoPhase >= 1.0f) lfoPhase -= 1.0f;
         fastChorusPhase += fastInc;
         if (fastChorusPhase >= 1.0f) fastChorusPhase -= 1.0f;
@@ -235,11 +241,20 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
             const float clock = stages * srHz / juce::jmax (4.0f, delaySamples);
             const float cutoff = juce::jmin (srHz * 0.44f, clock * 0.22f);
             const float a = 1.0f - std::exp (-6.2831853f * cutoff / srHz);
-            const float signal = input + std::tanh (feedbackState[ch] * fbGain);
+            const float signal = input + std::tanh (feedbackState[ch] * smoothed[1] * 1.35f);
             bbdState[ch] += a * (signal - bbdState[ch]);
-            clockPhase[ch] += juce::jmin (1.0f, clock / srHz);
-            if (clockPhase[ch] >= 1.0f) { clockPhase[ch] -= 1.0f; heldSample[ch] = bbdState[ch]; }
-            return heldSample[ch];
+            antiAlias2[ch] += a * (bbdState[ch] - antiAlias2[ch]);
+            const float increment = juce::jmin (1.0f, clock / srHz);
+            clockPhase[ch] += increment;
+            if (clockPhase[ch] >= 1.0f)
+            {
+                clockPhase[ch] -= 1.0f;
+                const float fraction = 1.0f - clockPhase[ch] / increment;
+                heldSample[ch] = clockPrevious[ch] + fraction * (antiAlias2[ch] - clockPrevious[ch]);
+            }
+            clockPrevious[ch] = antiAlias2[ch];
+            reconstruction[ch] += a * (heldSample[ch] - reconstruction[ch]);
+            return reconstruction[ch];
         };
         delayLineL.pushSample (0, bbdInput (0, preL, delaySamplesL));
         delayLineR.pushSample (0, bbdInput (1, preR, delaySamplesR));
@@ -271,7 +286,7 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         {
             const float mid = 0.5f * (tubePrev[ch] + x);
             tubePrev[ch] = x;
-            return (1.0f - pDrive) * x + pDrive * 0.5f * (triodeShape (mid, pDrive) + triodeShape (x, pDrive));
+            return (1.0f - smoothed[2]) * x + smoothed[2] * 0.5f * (triodeShape (mid, smoothed[2]) + triodeShape (x, smoothed[2]));
         };
         const float tubeL = tube (0, rawL);
         const float tubeR = tube (1, rawR);
@@ -295,19 +310,23 @@ void GlodAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         // the end of the knob travel, bounded by soft saturation.
         const auto regenerate = [&](int ch, float x)
         {
-            const float gain = 1.0f + pDrive * 4.0f;
-            const float bias = pDrive * 0.15f;
+            const float gain = 1.0f + smoothed[2] * 4.0f;
+            const float bias = smoothed[2] * 0.15f;
             const float shaped = (std::tanh (gain * x + bias) - std::tanh (bias)) / gain;
             const float hp = shaped - feedbackPrev[ch] + dcR * feedbackDC[ch];
             feedbackPrev[ch] = shaped; feedbackDC[ch] = hp;
             return juce::jlimit (-1.0f, 1.0f, hp);
         };
-        feedbackState[0] = regenerate (0, rawL * (pColour < 0.99f ? 0.8f + 0.2f * pColour : 1.0f));
-        feedbackState[1] = regenerate (1, rawR * (pColour < 0.99f ? 0.8f + 0.2f * pColour : 1.0f));
+        feedbackColour[0] += colourA * (rawL-feedbackColour[0]);
+        feedbackColour[1] += colourA * (rawR-feedbackColour[1]);
+        feedbackState[0] = regenerate (0, pColour >= 0.99f ? rawL : feedbackColour[0]);
+        feedbackState[1] = regenerate (1, pColour >= 0.99f ? rawR : feedbackColour[1]);
 
         // Mix dry + wet (with right channel phase inversion for wide stereo chorus)
-        const float mixL = (inL[i] * dryGain + filtL * wetGain) * pOutput;
-        const float mixR = (inR[i] * dryGain + filtR * phaseSignR * wetGain) * pOutput;
+        const float dry = std::cos (smoothed[7] * juce::MathConstants<float>::halfPi);
+        const float wet = std::sin (smoothed[7] * juce::MathConstants<float>::halfPi);
+        const float mixL = (inL[i] * dry + filtL * wet) * smoothed[8];
+        const float mixR = (inR[i] * dry + filtR * phaseSignR * wet) * smoothed[8];
 
         outL[i] = mixL;
         if (numOutputCh > 1)
