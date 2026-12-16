@@ -31,6 +31,12 @@ public:
   ArmLnF() {
     using namespace ArmColours;
     setColour(juce::ResizableWindow::backgroundColourId, ground);
+    setColour(juce::TextEditor::backgroundColourId, raised);
+    setColour(juce::TextEditor::textColourId, text);
+    setColour(juce::TextEditor::outlineColourId, line2);
+    setColour(juce::TextEditor::focusedOutlineColourId, sodium);
+    setColour(juce::TextEditor::highlightColourId, coldDk);
+    setColour(juce::TextEditor::highlightedTextColourId, ground);
     setColour(juce::TextButton::buttonColourId, raised);
     setColour(juce::TextButton::buttonOnColourId, sodium);
     setColour(juce::TextButton::textColourOffId, text);

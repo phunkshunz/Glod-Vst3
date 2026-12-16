@@ -137,19 +137,20 @@ class GlodPanel final : public juce::Component, private juce::Timer {
     for (int i = 0; i < 3; ++i)
       tabs[i]->setToggleState(i == active, juce::dontSendNotification);
     repaint(20, 530, 220, 30);
+    repaint(640, 485, 620, 76);
     repaint(900, 710, 370, 60);
   }
 
 public:
   explicit GlodPanel(GlodAudioProcessor &p) : synth(p), state(p.apvts) {
     tab("DELAY");
-    knob(0, "delayTime", "Time", 0.0f, 1.0f, 0.001f);
+    knob(0, "delayTime", "Delay time", 0.0f, 1.0f, 0.001f);
     knob(0, "range", "BBD stages", 0.0f, 1.0f, 1.0f);
     knob(0, "feedback", "Feedback", 0.0f, 1.0f, 0.001f);
-    knob(0, "overdrive", "Drive", 0.0f, 1.0f, 0.001f);
+    knob(0, "overdrive", "Overdrive", 0.0f, 1.0f, 0.001f);
     knob(0, "colour", "Colour", 0.0f, 1.0f, 0.001f);
-    knob(0, "modFreq", "Rate", 0.0f, 1.0f, 0.001f);
-    knob(0, "cvLevel", "Depth", 0.0f, 1.0f, 0.001f);
+    knob(0, "modFreq", "Mod freq", 0.0f, 1.0f, 0.001f);
+    knob(0, "cvLevel", "CV level", 0.0f, 1.0f, 0.001f);
     knob(0, "syncTime", "Delay sync", 0.0f, 6.0f, 1.0f);
     knob(0, "imperfection", "Clock noise", 0.0f, 1.0f, 0.001f);
     tab("FLANGER");
@@ -183,7 +184,7 @@ public:
     knob(5, "filterPath", "Filter path", 0.0f, 2.0f, 1.0f);
     knob(5, "cross", "Cross return", 0.0f, 1.0f, 1.0f);
 
-    knob(-1, "inLevel", "Input", 0.0f, 1.0f, 0.001f);
+    knob(-1, "inLevel", "In level", 0.0f, 1.0f, 0.001f);
     knob(-1, "dryWet", "Dry / Wet", 0.0f, 1.0f, 0.001f);
     knob(-1, "output", "Output", 0.0f, 1.0f, 0.001f);
     knob(-1, "effectMode", "Mode", 0.0f, 2.0f, 1.0f);
@@ -197,7 +198,8 @@ public:
       if (i >= factory::classic && (i - factory::classic) % 8 == 0)
         bank.addSectionHeading(
             factory::families[(i - factory::classic) / 8].name);
-      bank.addItem(juce::String(factory::title(i)), i + 1);
+      bank.addItem(juce::String(i + 1) + "  " + juce::String(factory::title(i)),
+                   i + 1);
     }
     bank.setSelectedId(int(state.state.getProperty("factoryProgram", 0)),
                        juce::dontSendNotification);
@@ -272,32 +274,36 @@ public:
         putDial(k.s, k.label, {x + j * width / n, y, width / n, h}, colour);
       }
     };
-    row(34, 2, 20, 88, 222, 94, 0);
-    row(36, 2, 20, 196, 222, 94, 1);
+    row(36, 2, 20, 88, 222, 94, 0);
+    row(7, 2, 20, 296, 222, 85, 1);
     row(9, 2, 20, 412, 222, 84, 2);
-    row(0, 5, 344, 91, 900, 92, 0);
-    row(5, 4, 344, 187, 900, 90, 1);
-    row(11, 3, 344, 287, 900, 85, 2);
-    row(14, 6, 344, 385, 900, 79, 3);
+    // Fusion front panel, top to bottom: modulation, gain, colour, mix.
+    constexpr int pairs[][2] = {{5, 0}, {3, 2}, {34, 4}, {6, 35}};
+    for (int i = 0; i < 4; ++i)
+      for (int j = 0; j < 2; ++j)
+        row(pairs[i][j], 1, 274 + j * 206, 92 + i * 118, 122, 103, i % 3);
+    row(1, 1, 397, 147, 82, 74, 2);
+    row(11, 3, 642, 96, 620, 87, 1);
+    row(14, 6, 642, 211, 620, 82, 2);
     row(20, 4, 18, 625, 308, 82, 0);
     row(24, 5, 350, 625, 525, 82, 1);
-    row(29, 5, 344, 478, 900, 81, 1);
+    row(29, 5, 642, 378, 620, 86, 0);
   }
   void paint(juce::Graphics &g) override {
-    heading(g, "GLÖD", "ANALOG FUSION  ·  MASKINHALLEN");
-    frame(g, "MASTER", "FUSION", "TUBE", "MODULATION");
-    const char *names[] = {"BBD", "CLOCK", "STEREO", "TAPS", "PATCH"};
-    for (int j = 0; j < 5; ++j) {
-      g.setColour(ArmColours::lane(j % 4));
-      g.setFont(juce::FontOptions(12.f, juce::Font::bold));
-      g.drawText(names[j], 271, 118 + j * 97, 72, 16,
-                 juce::Justification::centredLeft);
-    }
+    heading(g, juce::String::fromUTF8("GLÖD"),
+            juce::String::fromUTF8("ANALOG FUSION  ·  MASKINHALLEN"));
+    drawPanel(g, {12, 56, 238, 522}, "MASTER");
+    drawPanel(g, {260, 56, 356, 522}, "FUSION", "BBD");
+    drawPanel(g, {626, 56, 652, 259}, "VINTAGE ENSEMBLE", "STEREO");
+    drawPanel(g, {626, 325, 652, 253}, "PATCHER", "SIGNAL PATH");
+    drawPanel(g, {12, 588, 320, 186}, "TUBE");
+    drawPanel(g, {342, 588, 541, 186}, "MODULATION");
+    drawPanel(g, {893, 588, 385, 186}, "PRESETS");
     if (page >= 3) {
       g.setColour(ArmColours::sodium);
       g.drawRect(page == 3   ? juce::Rectangle<int>(12, 588, 320, 186)
                  : page == 4 ? juce::Rectangle<int>(342, 588, 541, 186)
-                             : juce::Rectangle<int>(264, 472, 1010, 95),
+                             : juce::Rectangle<int>(626, 325, 652, 253),
                  1);
     }
     g.setColour(ArmColours::muted);
@@ -305,46 +311,41 @@ public:
     g.drawText("FLANGER", 24, 387, 185, 18, juce::Justification::centredLeft);
     g.drawText("INPUT LEVEL", 24, 512, 180, 16,
                juce::Justification::centredLeft);
-    g.drawText("SIGNAL PATH", 905, 699, 345, 16,
-               juce::Justification::centredLeft);
+    g.drawText("METERS", 905, 699, 345, 16, juce::Justification::centredLeft);
     g.setFont(juce::FontOptions(10.5f));
     float c = synth.uiCorrelation.load();
     g.setColour(ArmColours::cold);
     g.fillRect(24, 538,
                int(210 * juce::jlimit(0.f, 1.f, synth.uiEnvLevel.load())), 4);
+    g.setFont(juce::FontOptions(13.f, juce::Font::bold));
+    auto path = [&](int bypass) {
+      return juce::String(state.getRawParameterValue("tubePath")->load() ==
+                                  bypass
+                              ? "DIRECT"
+                              : "TUBE") +
+             "    >    " +
+             (state.getRawParameterValue("filterPath")->load() == bypass
+                  ? "DIRECT"
+                  : "COLOUR");
+    };
+    g.drawText("INPUT    >    BBD    >    " + path(2) +
+                   "    >    MIX    >    OUTPUT",
+               650, 492, 600, 22, juce::Justification::centredLeft);
+    g.drawText("RETURN    >    " + path(1) + "    >    BBD", 650, 525, 600, 22,
+               juce::Justification::centredLeft);
+    g.drawText("CORR  " + juce::String(c, 2) + "     SIDE  " +
+                   juce::String(100 * synth.uiSideFraction.load(), 1) + " %",
+               905, 719, 360, 20, juce::Justification::centredLeft);
     g.drawText(
-        "INPUT   →   BBD   →   " +
-            juce::String(state.getRawParameterValue("tubePath")->load() == 2
-                             ? "DIRECT"
-                             : "TUBE") +
-            "   →   " +
-            juce::String(state.getRawParameterValue("filterPath")->load() == 2
-                             ? "DIRECT"
-                             : "COLOUR") +
-            "   →   MIX   →   OUTPUT      |      CORR " + juce::String(c, 2) +
-            "     SIDE " + juce::String(100 * synth.uiSideFraction.load(), 1) +
-            " %",
-        905, 719, 360, 20, juce::Justification::centredLeft);
-    g.drawText(
-        "RETURN   ↺   " +
-            juce::String(state.getRawParameterValue("tubePath")->load() == 1
-                             ? "DIRECT"
-                             : "TUBE") +
-            "   →   " +
-            juce::String(state.getRawParameterValue("filterPath")->load() == 1
-                             ? "DIRECT"
-                             : "COLOUR") +
-            "   →   BBD       /       " +
-            juce::String(synth.cvActive.load() ? "EXTERNAL CV"
-                                               : "INTERNAL MOD") +
-            "      •      " + juce::String(synth.ms.load(), 2) + " ms",
+        juce::String(synth.cvActive.load() ? "EXTERNAL CV" : "INTERNAL MOD") +
+            "     /     " + juce::String(synth.ms.load(), 2) + " ms",
         905, 743, 360, 20, juce::Justification::centredLeft);
   }
   void resized() override {
     presets(prev, bank, next, save, open);
     for (int i = 0; i < tabs.size(); ++i) {
       if (i < 3)
-        tabs[i]->setBounds(24, 298 + i * 28, 214, 24);
+        tabs[i]->setBounds(24, 193 + i * 28, 214, 24);
       else if (i == 3)
         tabs[i]->setBounds(24, 724, 296, 29);
       else if (i == 4)
