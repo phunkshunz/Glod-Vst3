@@ -277,3 +277,4 @@
 | Stereomodulation av mix | vst3/Source/Fusion.h | Implementerat | tests/Stereo.cpp | Lokalt godkänt | Provlyssning återstår |
 | KUGGE-layout | Source/KuggePanel.h, Source/PluginEditor.h | Implementerat | Source/PanelSnapshot.cpp | Se byggloggen | Visuell kontroll i Bitwig återstår |
 | Ljud och modulation i realtid | vst3/Source/LiveScope.h, PluginProcessor.cpp, PluginEditor.h | Implementerat | tests/Scope.cpp, PanelSnapshot | Se Mac-logg | DAW-test återstår |
+| Vintage Ensemble från mono | vst3/Source/Fusion.h | Implementerat | tests/Ensemble.cpp | Lokalt godkänt | Fysisk A/B återstår |

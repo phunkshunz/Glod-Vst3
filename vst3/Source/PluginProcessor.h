@@ -39,6 +39,8 @@ public:
 
   // Live UI telemetry (safe lock-free atomics for tube glow & LFO lamp)
   LiveScope scope;
+  std::atomic<float> valveHeat{0}, sourceMonitor{0};
+  std::array<std::atomic<float>,4> portLevel{{0.f,0.f,0.f,0.f}};
   std::atomic<float> uiEnvLevel{0.0f};
   std::atomic<float> uiCorrelation{0.0f}, uiSideFraction{0.0f};
   std::atomic<float> uiLfoPhase{0.0f};

@@ -14,3 +14,4 @@ Target 5 modulerar mixen separat i vänster och höger kanal. Prova Stereo 0,5 m
 KUGGE-panel med gemensamma mått, mörk emalj och skalbara rattar. Alla 38 parametrar visas samtidigt. Välj Delay, Flanger eller Ensemble till vänster. Tube, Modulation och Patcher markerar respektive sektion.
 
 Två direkta signalvisningar i sidhuvudet.
+Fusion-panel med Short/Long, frekvens i Hz och signalstyrd glöd.

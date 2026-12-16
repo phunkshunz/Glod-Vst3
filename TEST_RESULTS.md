@@ -25,3 +25,4 @@ Stereo.cpp verifierar motfas och gemensam extern CV vid 44,1, 48, 96 och 192 kHz
 PanelSnapshot kontrollerar synliga komponenters gränser och skalning vid 50, 100 och 150 procent. Se GitHub Actions för resultat och panelbilder. Interaktiva DAW-tester återstår.
 
 Scope.cpp testar toppar, tystnad och ringbuffert vid fyra samplingsfrekvenser. PanelSnapshot matar processorn med testsignal och läser historiken.
+Ensemble.cpp verifierar monokälla, motfas, torrsignal vid summering och extern CV vid 44,1–192 kHz. Lokalt godkänt.

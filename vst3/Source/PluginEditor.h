@@ -1,5 +1,6 @@
 #pragma once
 #include "Factory.h"
+#include "Glass.h"
 #include "KuggePanel.h"
 #include "PluginProcessor.h"
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -29,6 +30,12 @@ class GlodPanel final : public juce::Component, private juce::Timer {
   juce::TextButton save{"SAVE"}, open{"LOAD"};
   std::unique_ptr<juce::FileChooser> chooser;
   int page = 0;
+  juce::TextButton rangeSwitch{"SHORT"};
+  void updateRange() {
+    bool longDelay = state.getRawParameterValue("range")->load() > .5f;
+    rangeSwitch.setButtonText(longDelay ? "LONG" : "SHORT");
+    rangeSwitch.setToggleState(longDelay, juce::dontSendNotification);
+  }
   void set(juce::String key, float value) {
     if (auto *p = state.getParameter(key)) {
       p->beginChangeGesture();
@@ -65,6 +72,16 @@ class GlodPanel final : public juce::Component, private juce::Timer {
     addChildComponent(k.label);
     k.link = std::make_unique<State::SliderAttachment>(state, key, k.s);
     juce::String names;
+    if (key == "modFreq") {
+      k.s.textFromValueFunction = [](double v) {
+        return juce::String(.1 * std::pow(300., v), 2) + " Hz";
+      };
+      k.s.valueFromTextFunction = [](const juce::String &v) {
+        return std::log(std::max(.1, v.getDoubleValue()) * 10.) /
+               std::log(300.);
+      };
+      k.s.updateText();
+    }
     if (key == "range")
       names = "1024|4096";
     if (key == "effectMode")
@@ -137,6 +154,8 @@ class GlodPanel final : public juce::Component, private juce::Timer {
     }
     for (int i = 0; i < 3; ++i)
       tabs[i]->setToggleState(i == active, juce::dontSendNotification);
+    updateRange();
+    repaint(265, 78, 345, 495);
     repaint(20, 530, 220, 30);
     repaint(640, 485, 620, 76);
     repaint(900, 710, 370, 60);
@@ -144,6 +163,13 @@ class GlodPanel final : public juce::Component, private juce::Timer {
 
 public:
   explicit GlodPanel(GlodAudioProcessor &p) : synth(p), state(p.apvts) {
+    addAndMakeVisible(rangeSwitch);
+    rangeSwitch.onClick = [this] {
+      set("range",
+          state.getRawParameterValue("range")->load() > .5f ? 0.f : 1.f);
+      updateRange();
+    };
+    updateRange();
     tab("DELAY");
     knob(0, "delayTime", "Delay time", 0.0f, 1.0f, 0.001f);
     knob(0, "range", "BBD stages", 0.0f, 1.0f, 1.0f);
@@ -282,8 +308,9 @@ public:
     constexpr int pairs[][2] = {{5, 0}, {3, 2}, {34, 4}, {6, 35}};
     for (int i = 0; i < 4; ++i)
       for (int j = 0; j < 2; ++j)
-        row(pairs[i][j], 1, 274 + j * 206, 92 + i * 118, 122, 103, i % 3);
-    row(1, 1, 397, 147, 82, 74, 2);
+        row(pairs[i][j], 1, (i == 3 ? 302 + j * 150 : 266 + j * 222),
+            84 + i * 109, 122, 100, i % 3);
+    rangeSwitch.setBounds(402, 109, 72, 24);
     row(11, 3, 642, 96, 620, 87, 1);
     row(14, 6, 642, 211, 620, 82, 2);
     row(20, 4, 18, 625, 308, 82, 0);
@@ -299,6 +326,12 @@ public:
               false);
     drawPanel(g, {12, 56, 238, 522}, "MASTER");
     drawPanel(g, {260, 56, 356, 522}, "FUSION", "BBD");
+    glass::paint(g, synth.valveHeat.load(), synth.sourceMonitor.load(),
+                 synth.cvActive.load(), synth.portLevel);
+    g.setColour(ArmColours::muted);
+    g.setFont(juce::FontOptions(10.f, juce::Font::bold));
+    g.drawText(rangeSwitch.getToggleState() ? "4096 STAGES" : "1024 STAGES",
+               385, 135, 106, 16, juce::Justification::centred);
     drawPanel(g, {626, 56, 652, 259}, "VINTAGE ENSEMBLE", "STEREO");
     drawPanel(g, {626, 325, 652, 253}, "PATCHER", "SIGNAL PATH");
     drawPanel(g, {12, 588, 320, 186}, "TUBE");

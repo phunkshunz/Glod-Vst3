@@ -202,8 +202,11 @@ void GlodAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
       if (auto tempo = pos->getBpm())
         bpm = juce::jlimit(1.f, 999.f, float(*tempo));
   auto main = getBusBuffer(buffer, false, 0);
+  float levels[4]{};
   auto input = getBusBuffer(buffer, true, 0);
   for (int i = 0; i < buffer.getNumSamples(); ++i) {
+    levels[0]=std::max(levels[0],std::max(std::abs(input.getSample(0,i)),std::abs(input.getSample(input.getNumChannels()-1,i))));
+    if(external) levels[1]=std::max(levels[1],std::abs(side.getSample(0,i)));
     auto pair = engine.run(
         input.getSample(0, i), input.getSample(input.getNumChannels() - 1, i),
         p, bpm, external, external ? side.getSample(0, i) : 0.f);
@@ -213,9 +216,20 @@ void GlodAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
       main.setSample(0, i, pair[0]);
       main.setSample(1, i, pair[1]);
     }
+    for(int ch=0;ch<main.getNumChannels();++ch)
+      levels[2+ch]=std::max(levels[2+ch],std::abs(main.getSample(ch,i)));
     scope.audio.push(main.getSample(0,i));
     scope.control.push(engine.monitorMod);
   }
+  const float fade=std::exp(-12.f*buffer.getNumSamples()/engine.sr);
+  for(int j=0;j<4;++j)portLevel[j]=std::max(levels[j],fade*portLevel[j].load());
+  float heat=0;
+  for(const auto& chip:engine.chips){
+    if(p.tubePath!=2)heat+=chip.output.energy;
+    if(p.tubePath!=1)heat+=chip.feedback.energy;
+  }
+  valveHeat=std::tanh(heat*p.tubeMix*(1+4*p.overdrive));
+  sourceMonitor=engine.monitorMod;
   engine.meters();
   ms = engine.base;
   uiEnvLevel = engine.peak;

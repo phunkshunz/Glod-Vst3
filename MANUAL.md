@@ -31,3 +31,7 @@ Target 5 modulerar mixen separat i vänster och höger kanal. Prova Stereo 0,5 m
 Alla 38 parametrar visas samtidigt. Välj Delay, Flanger eller Ensemble till vänster. Tube, Modulation och Patcher markerar respektive sektion. Presetbanken ligger nere till höger. Dra hörnet för att skala hela panelen från 50 till 150 procent.
 
 OUT L visar ljudet på vänster huvudutgång under cirka 48 ms. MOD L visar vänster kanals modulationskälla före djupreglaget. Vid extern styrning växlar den till CV IN. Den gröna kurvan visar cirka två sekunder. Kurvorna står still när värden inte skickar ljudblock.
+
+## Fusion
+
+SHORT väljer 1024 steg och LONG 4096. Mod Freq visar den fria frekvensen i Hz. Vid synk gäller LFO Sync. De fyra lamporna visar toppnivåer på ingång, CV och vänster respektive höger utgång. Koppla CV via värdens sidokedja. Rörets glöd följer energin i aktiva rörsteg. För Vintage Ensemble från mono, välj stereoutgång, Ensemble, Invert R på, Width 1 och Dry/Wet 0,5. Justera Colour och CV Level.
