@@ -54,3 +54,9 @@ target_link_libraries(GLOD
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags
 )
+
+# Exercise the real JUCE editor without a DAW.
+add_executable(PanelSnapshot EXCLUDE_FROM_ALL Source/PanelSnapshot.cpp)
+target_include_directories(PanelSnapshot PRIVATE $<TARGET_PROPERTY:GLOD,INCLUDE_DIRECTORIES>)
+target_compile_definitions(PanelSnapshot PRIVATE JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1)
+target_link_libraries(PanelSnapshot PRIVATE GLOD)

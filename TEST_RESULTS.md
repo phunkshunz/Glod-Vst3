@@ -20,3 +20,6 @@ Ingen Bitwig Studio på Intel MacBook Pro med 16 GB och macOS Sonoma finns tillg
 
 Test med en tvåtonssignal vid 48 kHz gav 152 olika icke-tysta stereosvar. Extern CV och delaytid testades separat. Testet finns i tests/Factory.cpp.
 Stereo.cpp verifierar motfas och gemensam extern CV vid 44,1, 48, 96 och 192 kHz. Lokalt godkänt.
+
+
+PanelSnapshot kontrollerar synliga komponenters gränser och skalning vid 50, 100 och 150 procent. Se GitHub Actions för resultat och panelbilder. Interaktiva DAW-tester återstår.

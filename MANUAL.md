@@ -24,3 +24,8 @@ De 24 ursprungliga programmen följs av 16 familjer med åtta varianter per fami
 
 Börja med Tape Slap för kort eko, Dub Return för en send eller String Choir för ett monoinstrument. Reverse Comb och Steel Teeth har negativ återkoppling. Feedback Lab är avsett för experiment vid låg lyssningsnivå. För en klassisk stereoeffekt, prova String Choir / Hollow och kontrollera monolyssning. Vid starka insignaler sänker en nivåföljare bandbredden före fördröjningen. Det motsvarar beteendet i Fusion-manualens beskrivning av Input Level.
 Target 5 modulerar mixen separat i vänster och höger kanal. Prova Stereo 0,5 med sinus för att panorera mellan torr och bearbetad signal. Extern mono-CV styr båda kanalerna lika.
+
+
+## Frontpanel
+
+Alla 38 parametrar visas samtidigt. Välj Delay, Flanger eller Ensemble till vänster. Tube, Modulation och Patcher markerar respektive sektion. Presetbanken ligger nere till höger. Dra hörnet för att skala hela panelen från 50 till 150 procent.

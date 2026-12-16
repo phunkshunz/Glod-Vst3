@@ -1,36 +1,13 @@
 #pragma once
 #include "Factory.h"
+#include "KuggePanel.h"
 #include "PluginProcessor.h"
 #include <juce_audio_utils/juce_audio_utils.h>
-class GlodAudioProcessorEditor final : public juce::AudioProcessorEditor,
-                                       private juce::Timer {
+class GlodPanel final : public juce::Component, private juce::Timer {
   using State = juce::AudioProcessorValueTreeState;
   GlodAudioProcessor &synth;
   State &state;
-  struct Dial : juce::LookAndFeel_V4 {
-    void drawRotarySlider(juce::Graphics &g, int x, int y, int w, int h,
-                          float pos, float lo, float hi,
-                          juce::Slider &) override {
-      float r = float(juce::jmin(w, h)) * .42f, cx = x + w * .5f,
-            cy = y + h * .5f;
-      g.setColour(juce::Colour(0xff080909));
-      g.fillEllipse(cx - r, cy - r + 3, 2 * r, 2 * r);
-      g.setGradientFill(juce::ColourGradient(juce::Colour(0xff525555), cx,
-                                             cy - r, juce::Colour(0xff191b1d),
-                                             cx, cy + r, false));
-      g.fillEllipse(cx - r, cy - r, 2 * r, 2 * r);
-      juce::Path arc;
-      arc.addCentredArc(cx, cy, r + 3, r + 3, 0, lo, lo + (hi - lo) * pos,
-                        true);
-      g.setColour(juce::Colour(0xffffae50));
-      g.strokePath(arc, juce::PathStrokeType(2));
-      g.drawLine(
-          juce::Line<float>({cx, cy},
-                            juce::Point<float>(cx, cy).getPointOnCircumference(
-                                r - 2, lo + (hi - lo) * pos)),
-          2);
-    }
-  } dial;
+  ArmLnF dial;
   struct Control {
     int page;
     juce::Slider s;
@@ -75,15 +52,15 @@ class GlodAudioProcessorEditor final : public juce::AudioProcessorEditor,
             float step) {
     auto &k = *controls.emplace_back(std::make_unique<Control>());
     k.page = i;
-    k.s.setLookAndFeel(&dial);
+    configureDial(k.s, k.label);
     k.s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-    k.s.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 84, 20);
+
     k.s.setRange(a, b, step);
     k.s.setColour(juce::Slider::textBoxOutlineColourId,
                   juce::Colours::transparentBlack);
-    k.label.setText(name, juce::dontSendNotification);
+
     k.label.setJustificationType(juce::Justification::centred);
-    k.label.setColour(juce::Label::textColourId, juce::Colour(0xfff1debe));
+    k.label.setText(name.toUpperCase(), juce::dontSendNotification);
     addChildComponent(k.s);
     addChildComponent(k.label);
     k.link = std::make_unique<State::SliderAttachment>(state, key, k.s);
@@ -126,7 +103,7 @@ class GlodAudioProcessorEditor final : public juce::AudioProcessorEditor,
     chooser->launchAsync(
         (write ? F::saveMode | F::warnAboutOverwriting : F::openMode) |
             F::canSelectFiles,
-        [safe = juce::Component::SafePointer<GlodAudioProcessorEditor>(this),
+        [safe = juce::Component::SafePointer<GlodPanel>(this),
          write](const juce::FileChooser &f) {
           if (!safe || f.getResult() == juce::File{})
             return;
@@ -157,12 +134,14 @@ class GlodAudioProcessorEditor final : public juce::AudioProcessorEditor,
       resized();
       repaint();
     }
-    repaint(0, 98, getWidth(), 66);
+    for (int i = 0; i < 3; ++i)
+      tabs[i]->setToggleState(i == active, juce::dontSendNotification);
+    repaint(20, 530, 220, 30);
+    repaint(900, 710, 370, 60);
   }
 
 public:
-  explicit GlodAudioProcessorEditor(GlodAudioProcessor &p)
-      : AudioProcessorEditor(p), synth(p), state(p.apvts) {
+  explicit GlodPanel(GlodAudioProcessor &p) : synth(p), state(p.apvts) {
     tab("DELAY");
     knob(0, "delayTime", "Time", 0.0f, 1.0f, 0.001f);
     knob(0, "range", "BBD stages", 0.0f, 1.0f, 1.0f);
@@ -208,26 +187,7 @@ public:
     knob(-1, "dryWet", "Dry / Wet", 0.0f, 1.0f, 0.001f);
     knob(-1, "output", "Output", 0.0f, 1.0f, 0.001f);
     knob(-1, "effectMode", "Mode", 0.0f, 2.0f, 1.0f);
-    knob(1, "delayTime", "Time", 0.0f, 1.0f, 0.001f);
-    knob(1, "feedback", "Feedback", 0.0f, 1.0f, 0.001f);
-    knob(1, "overdrive", "Drive", 0.0f, 1.0f, 0.001f);
-    knob(1, "colour", "Colour", 0.0f, 1.0f, 0.001f);
-    knob(1, "modFreq", "Rate", 0.0f, 1.0f, 0.001f);
-    knob(1, "cvLevel", "Depth", 0.0f, 1.0f, 0.001f);
-    knob(2, "delayTime", "Time", 0.0f, 1.0f, 0.001f);
-    knob(2, "feedback", "Feedback", 0.0f, 1.0f, 0.001f);
-    knob(2, "overdrive", "Drive", 0.0f, 1.0f, 0.001f);
-    knob(2, "colour", "Colour", 0.0f, 1.0f, 0.001f);
-    knob(2, "modFreq", "Rate", 0.0f, 1.0f, 0.001f);
-    knob(2, "cvLevel", "Depth", 0.0f, 1.0f, 0.001f);
-    knob(2, "range", "BBD stages", 0.0f, 1.0f, 1.0f);
-    knob(3, "overdrive", "Drive", 0.0f, 1.0f, 0.001f);
-    knob(3, "colour", "Colour", 0.0f, 1.0f, 0.001f);
-    knob(4, "modFreq", "Rate", 0.0f, 1.0f, 0.001f);
-    knob(4, "cvLevel", "Depth", 0.0f, 1.0f, 0.001f);
-    knob(5, "feedback", "Feedback", 0.0f, 1.0f, 0.001f);
-    knob(5, "colour", "Colour", 0.0f, 1.0f, 0.001f);
-    knob(5, "overdrive", "Drive", 0.0f, 1.0f, 0.001f);
+
     addAndMakeVisible(prev);
     addAndMakeVisible(next);
     prev.onClick = [this] { stepPreset(-1); };
@@ -290,32 +250,68 @@ public:
       set("effectMode", values.effectMode);
       state.state.setProperty("factoryProgram", bank.getSelectedId(), nullptr);
     };
-    setResizable(true, true);
-    setResizeLimits(940, 680, 1800, 1280);
-    setSize(1060, 760);
+    setLookAndFeel(&dial);
+    setSize(1290, 780);
     startTimerHz(25);
   }
-  ~GlodAudioProcessorEditor() override {
+  ~GlodPanel() override {
+    stopTimer();
+    setLookAndFeel(nullptr);
     for (auto &k : controls)
       k->s.setLookAndFeel(nullptr);
   }
+
+  void racks() {
+    // Parameter order follows the original attachments, one instance per ID.
+    auto row = [&](int first, int n, int x, int y, int width, int h,
+                   int colour) {
+      for (int j = 0; j < n; ++j) {
+        auto &k = *controls.at(size_t(first + j));
+        k.label.setVisible(true);
+        k.s.setVisible(true);
+        putDial(k.s, k.label, {x + j * width / n, y, width / n, h}, colour);
+      }
+    };
+    row(34, 2, 20, 88, 222, 94, 0);
+    row(36, 2, 20, 196, 222, 94, 1);
+    row(9, 2, 20, 412, 222, 84, 2);
+    row(0, 5, 344, 91, 900, 92, 0);
+    row(5, 4, 344, 187, 900, 90, 1);
+    row(11, 3, 344, 287, 900, 85, 2);
+    row(14, 6, 344, 385, 900, 79, 3);
+    row(20, 4, 18, 625, 308, 82, 0);
+    row(24, 5, 350, 625, 525, 82, 1);
+    row(29, 5, 344, 478, 900, 81, 1);
+  }
   void paint(juce::Graphics &g) override {
-    int w = getWidth();
-    g.fillAll(juce::Colour(0xff17191b));
-    for (int i = 0; i < 18; i++) {
-      g.setColour(juce::Colour(i % 4 == 0 ? 0xff513021 : 0xff78472c));
-      g.drawVerticalLine(i, 0, float(getHeight()));
-      g.drawVerticalLine(w - i - 1, 0, float(getHeight()));
+    heading(g, "GLÖD", "ANALOG FUSION  ·  MASKINHALLEN");
+    frame(g, "MASTER", "FUSION", "TUBE", "MODULATION");
+    const char *names[] = {"BBD", "CLOCK", "STEREO", "TAPS", "PATCH"};
+    for (int j = 0; j < 5; ++j) {
+      g.setColour(ArmColours::lane(j % 4));
+      g.setFont(juce::FontOptions(12.f, juce::Font::bold));
+      g.drawText(names[j], 271, 118 + j * 97, 72, 16,
+                 juce::Justification::centredLeft);
     }
-    g.setColour(juce::Colour(0xfff6dfb9));
-    g.setFont(juce::FontOptions(26.f, juce::Font::bold));
-    g.drawText("GLOD", 36, 9, 260, 36, juce::Justification::centredLeft);
-    g.setFont(juce::FontOptions(14.f));
+    if (page >= 3) {
+      g.setColour(ArmColours::sodium);
+      g.drawRect(page == 3   ? juce::Rectangle<int>(12, 588, 320, 186)
+                 : page == 4 ? juce::Rectangle<int>(342, 588, 541, 186)
+                             : juce::Rectangle<int>(264, 472, 1010, 95),
+                 1);
+    }
+    g.setColour(ArmColours::muted);
+    g.setFont(juce::FontOptions(11.f));
+    g.drawText("FLANGER", 24, 387, 185, 18, juce::Justification::centredLeft);
+    g.drawText("INPUT LEVEL", 24, 512, 180, 16,
+               juce::Justification::centredLeft);
+    g.drawText("SIGNAL PATH", 905, 699, 345, 16,
+               juce::Justification::centredLeft);
+    g.setFont(juce::FontOptions(10.5f));
     float c = synth.uiCorrelation.load();
-    g.setColour(juce::Colour(0xffffae50));
-    g.fillRect(32, 100,
-               int((w - 64) * juce::jlimit(0.f, 1.f, synth.uiEnvLevel.load())),
-               4);
+    g.setColour(ArmColours::cold);
+    g.fillRect(24, 538,
+               int(210 * juce::jlimit(0.f, 1.f, synth.uiEnvLevel.load())), 4);
     g.drawText(
         "INPUT   →   BBD   →   " +
             juce::String(state.getRawParameterValue("tubePath")->load() == 2
@@ -328,7 +324,7 @@ public:
             "   →   MIX   →   OUTPUT      |      CORR " + juce::String(c, 2) +
             "     SIDE " + juce::String(100 * synth.uiSideFraction.load(), 1) +
             " %",
-        32, 109, w - 64, 21, juce::Justification::centredLeft);
+        905, 719, 360, 20, juce::Justification::centredLeft);
     g.drawText(
         "RETURN   ↺   " +
             juce::String(state.getRawParameterValue("tubePath")->load() == 1
@@ -342,40 +338,45 @@ public:
             juce::String(synth.cvActive.load() ? "EXTERNAL CV"
                                                : "INTERNAL MOD") +
             "      •      " + juce::String(synth.ms.load(), 2) + " ms",
-        32, 133, w - 64, 21, juce::Justification::centredLeft);
+        905, 743, 360, 20, juce::Justification::centredLeft);
   }
   void resized() override {
-    int w = getWidth();
-    prev.setBounds(w - 542, 10, 32, 32);
-    bank.setBounds(w - 506, 10, 270, 32);
-    next.setBounds(w - 232, 10, 32, 32);
-    save.setBounds(w - 192, 10, 78, 32);
-    open.setBounds(w - 108, 10, 78, 32);
-    int tw = (w - 60) / tabs.size();
-    for (int i = 0; i < tabs.size(); i++) {
-      tabs[i]->setBounds(30 + i * tw, 54, tw - 4, 34);
-      tabs[i]->setColour(juce::TextButton::buttonColourId,
-                         juce::Colour(i == page ? 0xff994913 : 0xff34383a));
+    presets(prev, bank, next, save, open);
+    for (int i = 0; i < tabs.size(); ++i) {
+      if (i < 3)
+        tabs[i]->setBounds(24, 298 + i * 28, 214, 24);
+      else if (i == 3)
+        tabs[i]->setBounds(24, 724, 296, 29);
+      else if (i == 4)
+        tabs[i]->setBounds(354, 724, 515, 29);
+      else
+        tabs[i]->setBounds(1140, 657, 125, 30);
+      tabs[i]->setToggleState(
+          i == page ||
+              (i < 3 &&
+               i == int(state.getRawParameterValue("effectMode")->load())),
+          juce::dontSendNotification);
     }
-    int count = 0;
-    for (auto &k : controls)
-      if (k->page == page || k->page == -1)
-        ++count;
-    int cols = juce::jmin(8, juce::jmax(5, (count + 3) / 4)),
-        cw = (w - 60) / cols,
-        ch = juce::jmin(166, (getHeight() - 175) /
-                                 juce::jmax(1, (count + cols - 1) / cols)),
-        j = 0;
-    for (auto &k : controls) {
-      bool on = k->page == page || k->page == -1;
-      k->label.setVisible(on);
-      k->s.setVisible(on);
-      if (on) {
-        int x = 30 + j % cols * cw, y = 165 + j / cols * ch;
-        k->label.setBounds(x, y, cw, 22);
-        k->s.setBounds(x, y + 22, cw, ch - 26);
-        ++j;
-      }
-    }
+    racks();
+  }
+};
+
+class GlodAudioProcessorEditor final : public juce::AudioProcessorEditor {
+  GlodPanel panel;
+
+public:
+  explicit GlodAudioProcessorEditor(GlodAudioProcessor &p)
+      : AudioProcessorEditor(p), panel(p) {
+    addAndMakeVisible(panel);
+    setResizable(true, true);
+    setResizeLimits(645, 390, 1935, 1170);
+    if (auto *c = getConstrainer())
+      c->setFixedAspectRatio(1290.0 / 780.0);
+    setSize(1290, 780);
+  }
+  void resized() override {
+    float scale = juce::jmin(getWidth() / 1290.f, getHeight() / 780.f);
+    if (scale > 0)
+      panel.setTransform(juce::AffineTransform::scale(scale));
   }
 };

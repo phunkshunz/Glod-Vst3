@@ -55,3 +55,12 @@ jobs:
           curl -fLsS https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip -o "$RUNNER_TEMP/pluginval.zip"
           ditto -x -k "$RUNNER_TEMP/pluginval.zip" "$RUNNER_TEMP"
           "$RUNNER_TEMP/pluginval.app/Contents/MacOS/pluginval" --strictness-level 5 --validate "$PWD/package/GLOD.vst3"
+      - name: Check panel bounds and capture editor pages
+        run: |
+          cmake --build build --target PanelSnapshot --parallel 3
+          ./build/PanelSnapshot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Glod-panels
+          path: Glod-*.png
+          if-no-files-found: error
