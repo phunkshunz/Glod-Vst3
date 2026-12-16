@@ -274,3 +274,4 @@
 | 11. DSP-verifiering · Testa särskilt · GLÖD ska kännas som en avancerad analog effektprocessor med egen karaktär, inte som en förenklad delayplugin. | vst3/Source/PluginProcessor.h:17 | Öppen | Riktat funktionsprov | Ej genomfört | Saknar separat verifiering av detta beteende |
 | 11. DSP-verifiering · Testa särskilt · Implementera hela specifikationen enligt MASTER DEVELOPMENT ORDER. | vst3/Source/PluginProcessor.h:17 | Öppen | Riktat funktionsprov | Ej genomfört | Saknar separat verifiering av detta beteende |
 | Utökad fabriksbank med 152 program | vst3/Source/Factory.h | Implementerad | tests/Factory.cpp | Test med en tvåtonssignal vid 48 kHz gav 152 olika icke-tysta stereosvar. Extern CV och delaytid testades separat. | Lyssningsprov i Bitwig saknas |
+| Stereomodulation av mix | vst3/Source/Fusion.h | Implementerat | tests/Stereo.cpp | Lokalt godkänt | Provlyssning återstår |

@@ -160,7 +160,7 @@ struct Engine {
           previous[] = {chips[0].ret, chips[1].ret};
     float offsets[] = {p.offset1, p.offset2, p.offset3,
                        p.offset4, p.offset5, p.offset6};
-    float mixMod = 0;
+    float mixMod[2]{};
     for (int i = 0; i < 2; ++i) {
       auto &c = chips[i];
       float t = phase + p.phase + i * p.stereo;
@@ -176,7 +176,7 @@ struct Engine {
       auto patch = [&](int dst) {
         return int(p.target) == dst ? mod * s.amount : 0.f;
       };
-      mixMod += patch(5) * .5f;
+      mixMod[i] = patch(5);
       float drive = sat(s.overdrive + patch(3)),
             colour = sat(s.colour + patch(2));
       float feedback = sat(s.feedback + patch(1)) * 1.18f;
@@ -227,15 +227,15 @@ struct Engine {
     }
     float mid = .5f * (wet[0] + wet[1]),
           diff = .5f * (wet[0] - wet[1]) * s.width;
-    float mix = sat(s.dryWet + mixMod);
-    auto out = [&](float x, float y) {
+    auto out = [&](float x, float y, int channel) {
+      float mix = sat(s.dryWet + mixMod[channel]);
       float v = (x * (1 - mix) + y * mix) * s.output;
       return std::abs(v) < .9f
                  ? v
                  : std::copysign(
                        .9f + .1f * std::tanh((std::abs(v) - .9f) * 10), v);
     };
-    float a = out(in[0], mid + diff), b = out(in[1], mid - diff);
+    float a = out(in[0], mid + diff, 0), b = out(in[1], mid - diff, 1);
     double k = 6.667 / sr;
     ll += k * (a * a - ll);
     rr += k * (b * b - rr);

@@ -8,3 +8,4 @@ Signerat universalpaket med kontrollerad installation och återställning vid fe
 ## Fabriksbank
 
 152 program, inklusive 128 nya i 16 familjer.
+Target 5 modulerar mixen separat i vänster och höger kanal. Prova Stereo 0,5 med sinus för att panorera mellan torr och bearbetad signal. Extern mono-CV styr båda kanalerna lika.
