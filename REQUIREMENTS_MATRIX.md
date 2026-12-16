@@ -276,3 +276,4 @@
 | Utökad fabriksbank med 152 program | vst3/Source/Factory.h | Implementerad | tests/Factory.cpp | Test med en tvåtonssignal vid 48 kHz gav 152 olika icke-tysta stereosvar. Extern CV och delaytid testades separat. | Lyssningsprov i Bitwig saknas |
 | Stereomodulation av mix | vst3/Source/Fusion.h | Implementerat | tests/Stereo.cpp | Lokalt godkänt | Provlyssning återstår |
 | KUGGE-layout | Source/KuggePanel.h, Source/PluginEditor.h | Implementerat | Source/PanelSnapshot.cpp | Se byggloggen | Visuell kontroll i Bitwig återstår |
+| Ljud och modulation i realtid | vst3/Source/LiveScope.h, PluginProcessor.cpp, PluginEditor.h | Implementerat | tests/Scope.cpp, PanelSnapshot | Se Mac-logg | DAW-test återstår |

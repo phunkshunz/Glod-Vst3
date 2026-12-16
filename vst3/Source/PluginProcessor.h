@@ -1,4 +1,5 @@
 #pragma once
+#include "LiveScope.h"
 #include "Fusion.h"
 
 #include <array>
@@ -37,6 +38,7 @@ public:
   juce::AudioProcessorValueTreeState apvts;
 
   // Live UI telemetry (safe lock-free atomics for tube glow & LFO lamp)
+  LiveScope scope;
   std::atomic<float> uiEnvLevel{0.0f};
   std::atomic<float> uiCorrelation{0.0f}, uiSideFraction{0.0f};
   std::atomic<float> uiLfoPhase{0.0f};

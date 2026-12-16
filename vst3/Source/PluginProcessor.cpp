@@ -169,6 +169,7 @@ GlodAudioProcessor::createParameterLayout() {
 }
 
 void GlodAudioProcessor::prepareToPlay(double rate, int) {
+  scope.prepare(rate);
   engine.prepare(float(rate));
 }
 void GlodAudioProcessor::releaseResources() {}
@@ -212,6 +213,8 @@ void GlodAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
       main.setSample(0, i, pair[0]);
       main.setSample(1, i, pair[1]);
     }
+    scope.audio.push(main.getSample(0,i));
+    scope.control.push(engine.monitorMod);
   }
   engine.meters();
   ms = engine.base;

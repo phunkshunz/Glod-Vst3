@@ -1,4 +1,5 @@
 #pragma once
+#include "LiveScope.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -203,9 +204,6 @@ inline void heading(juce::Graphics &g, juce::String name, juce::String family) {
   g.setFont(juce::FontOptions(10.5f));
   g.drawText(family, 196, 0, 320, 50, juce::Justification::centredLeft);
   g.setColour(line2);
-  g.fillRect(930, 24, 250, 1);
-  g.setColour(sodium);
-  g.fillRect(930, 24, 48, 2);
 }
 inline void configureDial(juce::Slider &s, juce::Label &l) {
   s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
@@ -245,4 +243,43 @@ inline void presets(juce::Button &prev, juce::ComboBox &bank,
   next.setBounds(1238, 616, 28, 25);
   open.setBounds(905, 657, 110, 30);
   save.setBounds(1021, 657, 110, 30);
+}
+
+inline void drawTrace(juce::Graphics &g, const ScopeTrace &trace, int x,
+                      juce::String label, juce::Colour ink,
+                      bool envelope = false) {
+  juce::Graphics::ScopedSaveState saved(g);
+  g.setColour(ArmColours::panel);
+  g.fillRoundedRectangle(float(x), 6, 375, 40, 3);
+  g.setColour(ArmColours::line);
+  g.drawRoundedRectangle(float(x) + .5f, 6.5f, 374, 39, 3, 1);
+  g.setFont(juce::FontOptions(11.f, juce::Font::bold));
+  g.setColour(ink);
+  g.drawText(label, x + 10, 7, 78, 38, juce::Justification::centredLeft);
+  const float start = float(x + 91);
+  const float zero = envelope ? 41.f : 26.f;
+  g.setColour(ArmColours::line.withAlpha(.65f));
+  g.drawHorizontalLine(int(zero), start, start + 274);
+  for (int j = 0; j <= 8; ++j)
+    g.drawVerticalLine(int(start + j * 34.25f), 11, 41);
+  juce::Path mid, bars;
+  const auto head = trace.head.load(std::memory_order_acquire);
+  for (unsigned j = 0; j < ScopeTrace::size; ++j) {
+    auto v = trace.data[(head + j) % ScopeTrace::size].load(
+        std::memory_order_relaxed);
+    float px = start + j * 274.f / 255.f;
+    float a = zero - ScopeTrace::decode(v) * (envelope ? 30.f : 15.f);
+    float b = zero - ScopeTrace::decode(v >> 16) * (envelope ? 30.f : 15.f);
+    float y = envelope ? b : (a + b) * .5f;
+    if (j == 0)
+      mid.startNewSubPath(px, y);
+    else
+      mid.lineTo(px, y);
+    bars.startNewSubPath(px, envelope ? zero : a);
+    bars.lineTo(px, b);
+  }
+  g.setColour(ink.withAlpha(envelope ? .38f : .8f));
+  g.strokePath(bars, juce::PathStrokeType(1.05f));
+  g.setColour(ink);
+  g.strokePath(mid, juce::PathStrokeType(1.25f, juce::PathStrokeType::curved));
 }

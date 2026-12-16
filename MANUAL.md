@@ -29,3 +29,5 @@ Target 5 modulerar mixen separat i vänster och höger kanal. Prova Stereo 0,5 m
 ## Frontpanel
 
 Alla 38 parametrar visas samtidigt. Välj Delay, Flanger eller Ensemble till vänster. Tube, Modulation och Patcher markerar respektive sektion. Presetbanken ligger nere till höger. Dra hörnet för att skala hela panelen från 50 till 150 procent.
+
+OUT L visar ljudet på vänster huvudutgång under cirka 48 ms. MOD L visar vänster kanals modulationskälla före djupreglaget. Vid extern styrning växlar den till CV IN. Den gröna kurvan visar cirka två sekunder. Kurvorna står still när värden inte skickar ljudblock.

@@ -128,6 +128,7 @@ class GlodPanel final : public juce::Component, private juce::Timer {
         });
   }
   void timerCallback() override {
+    repaint(505, 5, 765, 42);
     int active = int(state.getRawParameterValue("effectMode")->load());
     if (page < 3 && page != active) {
       page = active;
@@ -292,6 +293,10 @@ public:
   void paint(juce::Graphics &g) override {
     heading(g, juce::String::fromUTF8("GLÖD"),
             juce::String::fromUTF8("ANALOG FUSION  ·  MASKINHALLEN"));
+    drawTrace(g, synth.scope.audio, 506, "OUT L", ArmColours::sodium);
+    drawTrace(g, synth.scope.control, 893,
+              synth.cvActive.load() ? "CV IN" : "MOD L", ArmColours::cold,
+              false);
     drawPanel(g, {12, 56, 238, 522}, "MASTER");
     drawPanel(g, {260, 56, 356, 522}, "FUSION", "BBD");
     drawPanel(g, {626, 56, 652, 259}, "VINTAGE ENSEMBLE", "STEREO");

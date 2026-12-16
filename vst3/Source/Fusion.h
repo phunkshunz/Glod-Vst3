@@ -78,6 +78,7 @@ struct Chip {
   }
 };
 struct Engine {
+  float monitorMod=0;
   Chip chips[2];
   float sr = 48000, phase = 0, fast = 0, held = 0, old = 0, base = 0, peak = 0,
         correlation = 0, side = 0;
@@ -173,6 +174,7 @@ struct Engine {
         mod = held;
       if (ext)
         mod = sat(cv, -1, 1);
+      if(i==0) monitorMod=mod;
       auto patch = [&](int dst) {
         return int(p.target) == dst ? mod * s.amount : 0.f;
       };
