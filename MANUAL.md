@@ -35,3 +35,7 @@ OUT L visar ljudet på vänster huvudutgång under cirka 48 ms. MOD L visar vän
 ## Fusion
 
 SHORT väljer 1024 steg och LONG 4096. Mod Freq visar den fria frekvensen i Hz. Vid synk gäller LFO Sync. De fyra lamporna visar toppnivåer på ingång, CV och vänster respektive höger utgång. Koppla CV via värdens sidokedja. Rörets glöd följer energin i aktiva rörsteg. För Vintage Ensemble från mono, välj stereoutgång, Ensemble, Invert R på, Width 1 och Dry/Wet 0,5. Justera Colour och CV Level.
+
+## Maskinhallen · POLY-TEL
+
+Dra i nedre högra hörnet för att skala hela panelen från 50 till 150 procent. Panelen behåller sina proportioner och anpassar startstorleken till skärmen.

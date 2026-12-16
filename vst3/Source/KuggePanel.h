@@ -1,4 +1,5 @@
 #pragma once
+#include "Tele.h"
 #include "LiveScope.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -8,17 +9,17 @@
 // Vintage Korg-inspirerad front: mörk emalj, varmvita tryck, tegelröd accent
 // och gröna statuslampor.
 namespace ArmColours {
-const juce::Colour ground{0xff191917};
-const juce::Colour panel{0xff292a27};
-const juce::Colour raised{0xff393b37};
-const juce::Colour line{0xff51514a};
-const juce::Colour line2{0xff868579};
-const juce::Colour text{0xfff5ead3};
-const juce::Colour muted{0xffc6bba6};
-const juce::Colour sodium{0xfff49c49};
-const juce::Colour sodiumDk{0xffc57c36};
-const juce::Colour cold{0xff9ac7af};
-const juce::Colour coldDk{0xff80b69f};
+const juce::Colour ground{0xff201f1b};
+const juce::Colour panel{0xff45463e};
+const juce::Colour raised{0xff373730};
+const juce::Colour line{0xff716952};
+const juce::Colour line2{0xffa99471};
+const juce::Colour text{0xfff8eed2};
+const juce::Colour muted{0xffe3d6ba};
+const juce::Colour sodium{0xffefba68};
+const juce::Colour sodiumDk{0xffb98343};
+const juce::Colour cold{0xffd9c79d};
+const juce::Colour coldDk{0xffbfa67b};
 const juce::Colour concrete{0xffe1d2b1};
 
 inline juce::Colour lane(int i) {
@@ -81,48 +82,7 @@ public:
                       .reduced(2.0f);
     const float size = juce::jmin(bounds.getWidth(), bounds.getHeight());
     auto r = juce::Rectangle<float>(size, size).withCentre(bounds.getCentre());
-    const float thick = juce::jmax(2.5f, size * 0.09f);
-    const auto arcR = r.reduced(thick * 0.5f);
-    const float angle = startAngle + pos * (endAngle - startAngle);
-    const auto accent = s.findColour(juce::Slider::rotarySliderFillColourId);
-
-    juce::Path track;
-    track.addCentredArc(arcR.getCentreX(), arcR.getCentreY(),
-                        arcR.getWidth() * 0.5f, arcR.getHeight() * 0.5f, 0,
-                        startAngle, endAngle, true);
-    g.setColour(line);
-    g.strokePath(track,
-                 juce::PathStrokeType(thick, juce::PathStrokeType::curved,
-                                      juce::PathStrokeType::butt));
-
-    // bipolära rattar (min < 0) fylls från mitten
-    const bool bipolar = s.getMinimum() < 0.0 && s.getMaximum() > 0.0;
-    const float from = bipolar ? (startAngle + endAngle) * 0.5f : startAngle;
-    juce::Path val;
-    val.addCentredArc(arcR.getCentreX(), arcR.getCentreY(),
-                      arcR.getWidth() * 0.5f, arcR.getHeight() * 0.5f, 0,
-                      juce::jmin(from, angle), juce::jmax(from, angle), true);
-    g.setColour(s.isEnabled() ? accent : muted);
-    g.strokePath(val, juce::PathStrokeType(thick, juce::PathStrokeType::curved,
-                                           juce::PathStrokeType::butt));
-
-    auto body = r.reduced(thick * 1.7f);
-    g.setColour(juce::Colours::black.withAlpha(0.6f));
-    g.fillEllipse(body.translated(0.f, 2.f));
-    g.setGradientFill(juce::ColourGradient(
-        juce::Colour(0xff60615b), body.getTopLeft(), juce::Colour(0xff121311),
-        body.getBottomRight(), false));
-    g.fillEllipse(body);
-    g.setColour(line2);
-    g.drawEllipse(body, 1.0f);
-
-    juce::Path ptr;
-    const float pl = body.getWidth() * 0.32f;
-    ptr.addRoundedRectangle(-1.5f, -body.getHeight() * 0.5f + 3.0f, 3.0f, pl,
-                            1.5f);
-    g.setColour(text);
-    g.fillPath(ptr, juce::AffineTransform::rotation(angle).translated(
-                        body.getCentreX(), body.getCentreY()));
+    tele::dial(g,r.getCentreX(),r.getCentreY(),size*.49f,startAngle+pos*(endAngle-startAngle),startAngle,endAngle,s.isMouseOverOrDragging()?sodium:cold);
   }
 
   void drawButtonBackground(juce::Graphics &g, juce::Button &b,
@@ -137,8 +97,7 @@ public:
       c = c.brighter(0.15f);
     else if (over)
       c = c.brighter(0.06f);
-    g.setColour(c);
-    g.fillRoundedRectangle(r, 2.0f);
+    tele::metal(g,r,c);
     g.setColour(b.getToggleState() ? c
                                    : (over ? sodium.withAlpha(0.6f) : line2));
     g.drawRoundedRectangle(r, 2.0f, 1.0f);
@@ -156,8 +115,7 @@ public:
                     juce::ComboBox &box) override {
     using namespace ArmColours;
     auto r = juce::Rectangle<float>(0, 0, (float)w, (float)h).reduced(0.5f);
-    g.setColour(raised);
-    g.fillRoundedRectangle(r, 4.0f);
+    tele::metal(g,r,ground);
     g.setColour(box.hasKeyboardFocus(true) ? sodium : line2);
     g.drawRoundedRectangle(r, 4.0f, 1.0f);
     juce::Path arrow;
@@ -176,12 +134,9 @@ public:
 inline void drawPanel(juce::Graphics &g, juce::Rectangle<int> r,
                       const juce::String &title, const juce::String &sub = {}) {
   using namespace ArmColours;
-  g.setColour(panel);
-  g.fillRoundedRectangle(r.toFloat(), 2.0f);
-  g.setColour(line);
-  g.drawRoundedRectangle(r.toFloat().reduced(0.5f), 2.0f, 1.0f);
+  tele::enamel(g,r.toFloat());
   if (title.isNotEmpty()) {
-    auto t = r.reduced(12, 8).removeFromTop(16);
+    auto t = r.reduced(17, 8).removeFromTop(16);
     g.setColour(text);
     g.setFont(juce::FontOptions(13.0f, juce::Font::bold));
     g.drawText(title, t, juce::Justification::centredLeft, true);
@@ -195,15 +150,11 @@ inline void drawPanel(juce::Graphics &g, juce::Rectangle<int> r,
 
 inline void heading(juce::Graphics &g, juce::String name, juce::String family) {
   using namespace ArmColours;
-  g.fillAll(ground);
-  g.setColour(sodium);
-  g.setFont(
-      juce::FontOptions(34.f, juce::Font::bold).withHorizontalScale(.82f));
-  g.drawText(name, 16, 0, 180, 50, juce::Justification::centredLeft);
+  tele::chassis(g,1290,780);
+  tele::plaque(g,{15,6,180,39},name);
   g.setColour(muted);
-  g.setFont(juce::FontOptions(10.5f));
-  g.drawText(family, 196, 0, 320, 50, juce::Justification::centredLeft);
-  g.setColour(line2);
+  g.setFont(juce::FontOptions(11.5f,juce::Font::bold));
+  g.drawFittedText(family,206,0,205,50,juce::Justification::centredLeft,2);
 }
 inline void configureDial(juce::Slider &s, juce::Label &l) {
   s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
@@ -249,8 +200,7 @@ inline void drawTrace(juce::Graphics &g, const ScopeTrace &trace, int x,
                       juce::String label, juce::Colour ink,
                       bool envelope = false) {
   juce::Graphics::ScopedSaveState saved(g);
-  g.setColour(ArmColours::panel);
-  g.fillRoundedRectangle(float(x), 6, 375, 40, 3);
+  tele::metal(g,{float(x),6,375,40},juce::Colour(0xff171713));
   g.setColour(ArmColours::line);
   g.drawRoundedRectangle(float(x) + .5f, 6.5f, 374, 39, 3, 1);
   g.setFont(juce::FontOptions(11.f, juce::Font::bold));

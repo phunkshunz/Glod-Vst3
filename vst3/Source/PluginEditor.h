@@ -411,11 +411,14 @@ public:
     setResizeLimits(645, 390, 1935, 1170);
     if (auto *c = getConstrainer())
       c->setFixedAspectRatio(1290.0 / 780.0);
-    setSize(1290, 780);
+    double zoom=1.;
+    if(auto* d=juce::Desktop::getInstance().getDisplays().getPrimaryDisplay())
+      zoom=std::clamp(std::min(d->userArea.getWidth()/1340.,(d->userArea.getHeight()-94)/780.),.5,1.);
+    setSize(juce::roundToInt(1290*zoom),juce::roundToInt(780*zoom));
   }
   void resized() override {
     float scale = juce::jmin(getWidth() / 1290.f, getHeight() / 780.f);
     if (scale > 0)
-      panel.setTransform(juce::AffineTransform::scale(scale));
+      panel.setTransform(juce::AffineTransform::scale(scale).translated((getWidth()-1290*scale)*.5f,(getHeight()-780*scale)*.5f));
   }
 };
