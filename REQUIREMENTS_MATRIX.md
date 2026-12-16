@@ -34,18 +34,18 @@
 | Ljudkvalitet och DSP · Stabil funktion vid varierande bufferstorlekar. | vst3/Source/PluginProcessor.h:17 | Delvis | Källkodsgranskning | Ej funktionstestad | Behöver mätas och avlyssnas på målplattformen |
 | Ljudkvalitet och DSP · Sample accurate timing där det är relevant. | vst3/Source/PluginProcessor.h:17 | Delvis | Källkodsgranskning | Ej funktionstestad | Behöver mätas och avlyssnas på målplattformen |
 | Ljudkvalitet och DSP · Korrekt synkronisering mot DAW-tempo och transport. | vst3/Source/PluginProcessor.h:17 | Delvis | Källkodsgranskning | Ej funktionstestad | Behöver mätas och avlyssnas på målplattformen |
-| Grafiskt gränssnitt · Gränssnittet ska hålla samma professionella nivå som etablerade kommersiella plugins. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Genomarbetad visuell hierarki. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Läsbara texter. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Konsekventa kontroller och färger. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Inga överlappande element. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Inga funktioner som försvinner utanför pluginfönstret. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Skalbart gränssnitt. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Tydlig visuell återkoppling. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Välorganiserade arbetsytor och flikar. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Samtliga grafiska kontroller ska vara anslutna till fungerande implementationer. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Undvik generiska JUCE-standardgränssnitt. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Inspireras av referensprodukterna utan att kopiera deras logotyper, grafik eller varumärkesidentitet. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Gränssnittet ska hålla samma professionella nivå som etablerade kommersiella plugins. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Genomarbetad visuell hierarki. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Läsbara texter. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Konsekventa kontroller och färger. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Inga överlappande element. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Inga funktioner som försvinner utanför pluginfönstret. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Skalbart gränssnitt. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Tydlig visuell återkoppling. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Välorganiserade arbetsytor och flikar. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Samtliga grafiska kontroller ska vara anslutna till fungerande implementationer. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Undvik generiska JUCE-standardgränssnitt. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Inspireras av referensprodukterna utan att kopiera deras logotyper, grafik eller varumärkesidentitet. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
 | Plattform och pluginformat · Native C++ och JUCE. | vst3/CMakeLists.txt:3 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | Plattform och pluginformat · Endast macOS VST3. | .github/workflows/build-vst3.yml:15 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | Plattform och pluginformat · Universal Binary: x86_64 och arm64. | .github/workflows/build-vst3.yml:36 | Byggkontroll | lipo | Se Verify and package | Se loggen för aktuell commit |
@@ -115,8 +115,8 @@
 | Produktvision · Återskapa så mycket av originalets funktionalitet och ljudkaraktär som möjligt i digital form. Förbättra funktionaliteten där det är lämpligt för ett professionellt VST3-plugin. | MANUAL.md | Öppen | Helhetsbedömning | Ej godkänd | Fullständig jämförelse och lyssning i värd återstår |
 | Produktvision · Detta ska inte vara ett vanligt digitalt delay med enkel saturation. | MANUAL.md | Öppen | Helhetsbedömning | Ej godkänd | Fullständig jämförelse och lyssning i värd återstår |
 | 1. BBD-motor · Implementera en avancerad Bucket Brigade Device-modell. | vst3/Source/Fusion.h:35 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
-| 1. BBD-motor · Två huvudsakliga BBD-konfigurationer · 1024 stages, delaytid upp till cirka 20 ms. | vst3/Source/Fusion.h:49 | Delvis | tests/Fusion.cpp | Godkänd nivå- och finithetskontroll | Klick och ljudkaraktär ej verifierade |
-| 1. BBD-motor · Två huvudsakliga BBD-konfigurationer · 4096 stages, delaytid upp till cirka 200 ms. | vst3/Source/Fusion.h:49 | Delvis | tests/Fusion.cpp | Godkänd nivå- och finithetskontroll | Klick och ljudkaraktär ej verifierade |
+| 1. BBD-motor · Två huvudsakliga BBD-konfigurationer · 1024 stages, delaytid upp till cirka 20 ms. | vst3/Source/Fusion.h:60 | Delvis | tests/Fusion.cpp | Godkänd nivå- och finithetskontroll | Klick och ljudkaraktär ej verifierade |
+| 1. BBD-motor · Två huvudsakliga BBD-konfigurationer · 4096 stages, delaytid upp till cirka 200 ms. | vst3/Source/Fusion.h:60 | Delvis | tests/Fusion.cpp | Godkänd nivå- och finithetskontroll | Klick och ljudkaraktär ej verifierade |
 | 1. BBD-motor · Modellera · BBD-klockfrekvens. | vst3/Source/Fusion.h:35 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 1. BBD-motor · Modellera · Klockberoende bandbredd. | vst3/Source/Fusion.h:35 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 1. BBD-motor · Modellera · Analog signalöverföring. | vst3/Source/Fusion.h:35 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
@@ -130,135 +130,135 @@
 | 1. BBD-motor · Modellera · BBD noise och clock bleed där det är musikaliskt relevant. | vst3/Source/Fusion.h:35 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 1. BBD-motor · Modellera · Variabel delaytid utan okontrollerade klick eller glitchar. | vst3/Source/Fusion.h:35 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 1. BBD-motor · Modellera · BBD-karaktären ska förändras på ett naturligt sätt när klockfrekvens och delaytid förändras. | vst3/Source/Fusion.h:35 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 2. DELAY · BBD 1024/4096. | vst3/Source/Fusion.h:49 | Delvis | tests/Fusion.cpp | Godkänd nivå- och finithetskontroll | Klick och ljudkaraktär ej verifierade |
-| 2. DELAY · Delay Time. | vst3/Source/Fusion.h:134 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 2. DELAY · Feedback. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 2. DELAY · Colour. | vst3/Source/Fusion.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 2. DELAY · BBD 1024/4096. | vst3/Source/Fusion.h:60 | Delvis | tests/Fusion.cpp | Godkänd nivå- och finithetskontroll | Klick och ljudkaraktär ej verifierade |
+| 2. DELAY · Delay Time. | vst3/Source/Fusion.h:145 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 2. DELAY · Feedback. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 2. DELAY · Colour. | vst3/Source/Fusion.h:222 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 2. DELAY · Drive. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 2. DELAY · Dry/Wet. | vst3/Source/Fusion.h:219 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 2. DELAY · Input gain. | vst3/Source/Fusion.h:219 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 2. DELAY · Output gain. | vst3/Source/Fusion.h:219 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 2. DELAY · Modulation Rate. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 2. DELAY · Modulation Depth. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 2. DELAY · Möjlighet till temposynkronisering. | vst3/Source/Fusion.h:134 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 2. DELAY · Dry/Wet. | vst3/Source/Fusion.h:230 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 2. DELAY · Input gain. | vst3/Source/Fusion.h:230 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 2. DELAY · Output gain. | vst3/Source/Fusion.h:230 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 2. DELAY · Modulation Rate. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 2. DELAY · Modulation Depth. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 2. DELAY · Möjlighet till temposynkronisering. | vst3/Source/Fusion.h:145 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 2. DELAY · Fri analoginspirerad delaytid. | vst3/Source/Fusion.h:35 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 2. DELAY · Feedback upp till kontrollerad självoscillation. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 2. DELAY · Mörka, degraderade och organiska repetitioner. | vst3/Source/Fusion.h:147 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
-| 2. DELAY · Rörmättnad i feedbackloopen. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 2. DELAY · Feedback upp till kontrollerad självoscillation. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 2. DELAY · Mörka, degraderade och organiska repetitioner. | vst3/Source/Fusion.h:158 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
+| 2. DELAY · Rörmättnad i feedbackloopen. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 2. DELAY · Rörmättnad på delayutgången. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 2. DELAY · Feedback ska kunna utvecklas musikaliskt och inte enbart bli digital clipping. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 2. DELAY · Feedback ska kunna utvecklas musikaliskt och inte enbart bli digital clipping. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 3. FLANGER · BBD-baserad flanging. | vst3/Source/Fusion.h:35 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 3. FLANGER · Manual Delay. | vst3/Source/Fusion.h:134 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 3. FLANGER · Rate. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 3. FLANGER · Depth. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 3. FLANGER · Feedback. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 3. FLANGER · Resonance. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 3. FLANGER · Colour. | vst3/Source/Fusion.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 3. FLANGER · Manual Delay. | vst3/Source/Fusion.h:145 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 3. FLANGER · Rate. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 3. FLANGER · Depth. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 3. FLANGER · Feedback. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 3. FLANGER · Resonance. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 3. FLANGER · Colour. | vst3/Source/Fusion.h:222 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 3. FLANGER · Drive. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 3. FLANGER · Dry/Wet. | vst3/Source/Fusion.h:219 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 3. FLANGER · Positiv och negativ feedback. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 3. FLANGER · Subtil analog flanging. | vst3/Source/Fusion.h:179 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
-| 3. FLANGER · Extrem resonant och industriell flanging. | vst3/Source/Fusion.h:179 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
-| 3. FLANGER · LFO-modulation. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 3. FLANGER · Extern modulation. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 3. FLANGER · Flangern ska ha en tydlig analog ljudkaraktär och inte låta som en generisk digital modulationseffekt. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Återskapa den vintageinspirerade stereoensemble-effekten. | vst3/Source/Fusion.h:150 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Originalprincipen omfattar mixning av torr signal och fördröjda, lågpassfiltrerade signaler med fasrelationer som skapar stereobredd. | vst3/Source/Fusion.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Flera modulerade delay taps. | vst3/Source/Fusion.h:150 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Sextappad ensemble som utökad digital implementation. | vst3/Source/Fusion.h:150 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Stereoensemble. | vst3/Source/Fusion.h:150 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Choruskaraktär. | vst3/Source/Fusion.h:150 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Fasförskjutning. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Långsam och snabb modulation. | vst3/Source/Fusion.h:49 | Delvis | tests/Fusion.cpp | Godkänd nivå- och finithetskontroll | Klick och ljudkaraktär ej verifierade |
-| 4. VINTAGE ENSEMBLE · Implementera · Individuella modulationsoffsets. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Stereo Width. | vst3/Source/Fusion.h:235 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Depth. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Rate. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Colour. | vst3/Source/Fusion.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 3. FLANGER · Dry/Wet. | vst3/Source/Fusion.h:230 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 3. FLANGER · Positiv och negativ feedback. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 3. FLANGER · Subtil analog flanging. | vst3/Source/Fusion.h:190 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
+| 3. FLANGER · Extrem resonant och industriell flanging. | vst3/Source/Fusion.h:190 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
+| 3. FLANGER · LFO-modulation. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 3. FLANGER · Extern modulation. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 3. FLANGER · Flangern ska ha en tydlig analog ljudkaraktär och inte låta som en generisk digital modulationseffekt. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Återskapa den vintageinspirerade stereoensemble-effekten. | vst3/Source/Fusion.h:161 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Originalprincipen omfattar mixning av torr signal och fördröjda, lågpassfiltrerade signaler med fasrelationer som skapar stereobredd. | vst3/Source/Fusion.h:222 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Flera modulerade delay taps. | vst3/Source/Fusion.h:161 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Sextappad ensemble som utökad digital implementation. | vst3/Source/Fusion.h:161 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Stereoensemble. | vst3/Source/Fusion.h:161 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Choruskaraktär. | vst3/Source/Fusion.h:161 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Fasförskjutning. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Långsam och snabb modulation. | vst3/Source/Fusion.h:60 | Delvis | tests/Fusion.cpp | Godkänd nivå- och finithetskontroll | Klick och ljudkaraktär ej verifierade |
+| 4. VINTAGE ENSEMBLE · Implementera · Individuella modulationsoffsets. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Stereo Width. | vst3/Source/Fusion.h:246 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Depth. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Rate. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Colour. | vst3/Source/Fusion.h:222 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 4. VINTAGE ENSEMBLE · Implementera · Drive. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Dry/Wet. | vst3/Source/Fusion.h:219 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Effekten ska kunna skapa breda, levande och varma ljudlandskap med tydlig vintagekaraktär. | vst3/Source/Fusion.h:150 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
-| 4. VINTAGE ENSEMBLE · Implementera · Kontrollera stereokorrelation och monokompatibilitet. | vst3/Source/Fusion.h:235 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Dry/Wet. | vst3/Source/Fusion.h:230 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Effekten ska kunna skapa breda, levande och varma ljudlandskap med tydlig vintagekaraktär. | vst3/Source/Fusion.h:161 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
+| 4. VINTAGE ENSEMBLE · Implementera · Kontrollera stereokorrelation och monokompatibilitet. | vst3/Source/Fusion.h:246 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Rörkaraktären är en central del av GLÖD. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Implementera en avancerad analoginspirerad tube overdrive-modell. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Asymmetrisk saturation. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Jämna och udda övertoner. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Dynamisk kompression. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Input Drive. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 5. TUBE ENGINE · Output Level. | vst3/Source/Fusion.h:219 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 5. TUBE ENGINE · Output Level. | vst3/Source/Fusion.h:230 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Bias. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Warmth. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Tube Mix. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 5. TUBE ENGINE · Rörmättnad i delayns feedbackväg. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 5. TUBE ENGINE · Rörmättnad i delayns feedbackväg. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Rörmättnad på delayutgången. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Oversampling. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Korrekt gain staging. | vst3/Source/Fusion.h:14 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
 | 5. TUBE ENGINE · Rörmotorn ska kunna gå från subtil värme till tung industriell distorsion. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 5. TUBE ENGINE · Undvik enkel hård clipping eller en ensam tanh-funktion som hela rörmodellen. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 6. COLOUR och filtrering · Originalets Colour-kontroll ska återskapas. | vst3/Source/Fusion.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 6. COLOUR och filtrering · Justerbart lågpassfilter. | vst3/Source/Fusion.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 6. COLOUR och filtrering · Från minimal eller ingen filtrering till extrem filtrering. | vst3/Source/Fusion.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 6. COLOUR och filtrering · Möjlighet att isolera mycket mörka frekvenser och subbas. | vst3/Source/Fusion.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 6. COLOUR och filtrering · Filtrering i feedbackvägen. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 6. COLOUR och filtrering · Filtrering på effektutgången. | vst3/Source/Fusion.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 6. COLOUR och filtrering · Korrekt parameter smoothing. | vst3/Source/Fusion.h:117 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 6. COLOUR och filtrering · Stabilitet även vid hög feedback. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 6. COLOUR och filtrering · Filtret ska vara musikaliskt användbart för dub techno, hypnotisk techno och experimentell ljuddesign. | vst3/Source/PluginEditor.h:189 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Originalets LFO-intervall ska implementeras · 0,1–30 Hz. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · LFO Rate. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · LFO Depth. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Intern LFO. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Extern CV/modulation som kan ersätta intern LFO. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 6. COLOUR och filtrering · Originalets Colour-kontroll ska återskapas. | vst3/Source/Fusion.h:222 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 6. COLOUR och filtrering · Justerbart lågpassfilter. | vst3/Source/Fusion.h:222 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 6. COLOUR och filtrering · Från minimal eller ingen filtrering till extrem filtrering. | vst3/Source/Fusion.h:222 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 6. COLOUR och filtrering · Möjlighet att isolera mycket mörka frekvenser och subbas. | vst3/Source/Fusion.h:222 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 6. COLOUR och filtrering · Filtrering i feedbackvägen. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 6. COLOUR och filtrering · Filtrering på effektutgången. | vst3/Source/Fusion.h:222 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 6. COLOUR och filtrering · Korrekt parameter smoothing. | vst3/Source/Fusion.h:128 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 6. COLOUR och filtrering · Stabilitet även vid hög feedback. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 6. COLOUR och filtrering · Filtret ska vara musikaliskt användbart för dub techno, hypnotisk techno och experimentell ljuddesign. | vst3/Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Originalets LFO-intervall ska implementeras · 0,1–30 Hz. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · LFO Rate. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · LFO Depth. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Intern LFO. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Extern CV/modulation som kan ersätta intern LFO. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 7. MODULATION · Funktioner · Modulation av delaytid. | vst3/Source/Fusion.h:35 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Modulation av flanger. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Modulation av ensemble. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Modulation av relevanta effektparametrar. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Sine. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Triangle. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Saw. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Square. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Random. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Sample and hold. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Tempo sync. | vst3/Source/Fusion.h:134 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Free running. | vst3/Source/Fusion.h:87 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
-| 7. MODULATION · Funktioner · Modulation phase. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Stereo phase offset. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 7. MODULATION · Funktioner · Extern CV ska översättas till en faktiskt fungerande DAW-kompatibel modulationslösning, inte en dekorativ kontroll. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. PATCHER · Skapa en arbetsyta som återspeglar originalets modulära signalflöde och patchmöjligheter. | vst3/Source/PluginEditor.h:91 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. PATCHER · Tydlig signalflödesvisualisering. | vst3/Source/PluginEditor.h:91 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. PATCHER · Intern modulation routing. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. PATCHER · Extern modulation. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. PATCHER · Modulation destinations. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. PATCHER · Modulation amount. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. PATCHER · Bipolär modulation. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. PATCHER · Feedback routing. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Modulation av flanger. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Modulation av ensemble. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Modulation av relevanta effektparametrar. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Sine. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Triangle. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Saw. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Square. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Random. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Sample and hold. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Tempo sync. | vst3/Source/Fusion.h:145 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Free running. | vst3/Source/Fusion.h:98 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
+| 7. MODULATION · Funktioner · Modulation phase. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Stereo phase offset. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 7. MODULATION · Funktioner · Extern CV ska översättas till en faktiskt fungerande DAW-kompatibel modulationslösning, inte en dekorativ kontroll. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. PATCHER · Skapa en arbetsyta som återspeglar originalets modulära signalflöde och patchmöjligheter. | vst3/Source/PluginEditor.h:132 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. PATCHER · Tydlig signalflödesvisualisering. | vst3/Source/PluginEditor.h:132 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. PATCHER · Intern modulation routing. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. PATCHER · Extern modulation. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. PATCHER · Modulation destinations. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. PATCHER · Modulation amount. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. PATCHER · Bipolär modulation. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. PATCHER · Feedback routing. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 8. PATCHER · Tube routing. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. PATCHER · Filter routing. | vst3/Source/Fusion.h:165 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. PATCHER · Input och output. | vst3/Source/Fusion.h:219 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. PATCHER · Dry/Wet. | vst3/Source/Fusion.h:219 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. PATCHER · Samtliga routingfunktioner ska ha verklig påverkan på DSP-motorn. | vst3/Source/Fusion.h:165 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 9. Grafisk design · GLÖD ska ha ett professionellt analoginspirerat gränssnitt med tydliga referenser till Erica Synths Fusion-serien. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafisk design · Mörkt industriellt utseende, genomarbetade rattar, tydliga etiketter, bärnstensfärgade detaljer och en varm analog känsla. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafisk design · Skapa separata funktionella flikar · DELAY | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafisk design · Skapa separata funktionella flikar · FLANGER | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafisk design · Skapa separata funktionella flikar · ENSEMBLE | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafisk design · Skapa separata funktionella flikar · TUBE | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafisk design · Skapa separata funktionella flikar · MODULATION | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafisk design · Skapa separata funktionella flikar · PATCHER | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafisk design · Skapa separata funktionella flikar · Gemensamma kontroller för input, output, dry/wet och presetval ska vara lättåtkomliga. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafisk design · Skapa separata funktionella flikar · Flikarna får inte vara olika grafiska representationer av samma enkla DSP-algoritm. Varje arbetsyta ska innehålla sina faktiska funktioner. | vst3/Source/PluginEditor.h:60 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Analog tape-like delay. | vst3/Source/Fusion.h:150 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. PATCHER · Filter routing. | vst3/Source/Fusion.h:176 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. PATCHER · Input och output. | vst3/Source/Fusion.h:230 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. PATCHER · Dry/Wet. | vst3/Source/Fusion.h:230 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. PATCHER · Samtliga routingfunktioner ska ha verklig påverkan på DSP-motorn. | vst3/Source/Fusion.h:176 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 9. Grafisk design · GLÖD ska ha ett professionellt analoginspirerat gränssnitt med tydliga referenser till Erica Synths Fusion-serien. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafisk design · Mörkt industriellt utseende, genomarbetade rattar, tydliga etiketter, bärnstensfärgade detaljer och en varm analog känsla. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafisk design · Skapa separata funktionella flikar · DELAY | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafisk design · Skapa separata funktionella flikar · FLANGER | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafisk design · Skapa separata funktionella flikar · ENSEMBLE | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafisk design · Skapa separata funktionella flikar · TUBE | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafisk design · Skapa separata funktionella flikar · MODULATION | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafisk design · Skapa separata funktionella flikar · PATCHER | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafisk design · Skapa separata funktionella flikar · Gemensamma kontroller för input, output, dry/wet och presetval ska vara lättåtkomliga. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafisk design · Skapa separata funktionella flikar · Flikarna får inte vara olika grafiska representationer av samma enkla DSP-algoritm. Varje arbetsyta ska innehålla sina faktiska funktioner. | vst3/Source/PluginEditor.h:70 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Analog tape-like delay. | vst3/Source/Fusion.h:161 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Dark BBD delay. | vst3/Source/Fusion.h:35 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Dub techno feedback. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Sub-bass echoes. | vst3/Source/PluginEditor.h:189 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Vintage ensemble. | vst3/Source/Fusion.h:150 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Warm chorus. | vst3/Source/Fusion.h:150 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Industrial flanging. | vst3/Source/PluginEditor.h:189 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Dub techno feedback. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Sub-bass echoes. | vst3/Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Vintage ensemble. | vst3/Source/Fusion.h:161 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Warm chorus. | vst3/Source/Fusion.h:161 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Industrial flanging. | vst3/Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Tube saturation. | vst3/Source/Fusion.h:14 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Self-oscillation. | vst3/Source/Fusion.h:179 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Experimental modulation. | vst3/Source/Fusion.h:87 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Hypnotic techno. | vst3/Source/PluginEditor.h:189 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Atmospheric textures. | vst3/Source/PluginEditor.h:189 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Self-oscillation. | vst3/Source/Fusion.h:190 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Experimental modulation. | vst3/Source/Fusion.h:98 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Hypnotic techno. | vst3/Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 10. Presets · Skapa ett omfattande bibliotek med användbara presets för · Atmospheric textures. | vst3/Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 11. DSP-verifiering · Testa särskilt · Feedback nära självoscillation. | vst3/Source/PluginProcessor.h:17 | Öppen | Riktat funktionsprov | Ej genomfört | Saknar separat verifiering av detta beteende |
 | 11. DSP-verifiering · Testa särskilt · Extrema delaytider. | vst3/Source/Fusion.h:35 | Delvis | tests/Fusion.cpp | Ingen icke-finit signal | Klick och aliasing ej uppmätta |
 | 11. DSP-verifiering · Testa särskilt · Snabb modulation. | vst3/Source/Fusion.h:35 | Delvis | tests/Fusion.cpp | Ingen icke-finit signal | Klick och aliasing ej uppmätta |
@@ -273,3 +273,4 @@
 | 11. DSP-verifiering · Testa särskilt · Långvarig stabilitet. | vst3/Source/PluginProcessor.h:17 | Öppen | Riktat funktionsprov | Ej genomfört | Saknar separat verifiering av detta beteende |
 | 11. DSP-verifiering · Testa särskilt · GLÖD ska kännas som en avancerad analog effektprocessor med egen karaktär, inte som en förenklad delayplugin. | vst3/Source/PluginProcessor.h:17 | Öppen | Riktat funktionsprov | Ej genomfört | Saknar separat verifiering av detta beteende |
 | 11. DSP-verifiering · Testa särskilt · Implementera hela specifikationen enligt MASTER DEVELOPMENT ORDER. | vst3/Source/PluginProcessor.h:17 | Öppen | Riktat funktionsprov | Ej genomfört | Saknar separat verifiering av detta beteende |
+| Utökad fabriksbank med 152 program | vst3/Source/Factory.h | Implementerad | tests/Factory.cpp | Test med en tvåtonssignal vid 48 kHz gav 152 olika icke-tysta stereosvar. Extern CV och delaytid testades separat. | Lyssningsprov i Bitwig saknas |

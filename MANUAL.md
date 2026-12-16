@@ -1,6 +1,6 @@
 # GLOD • Användarmanual
 
-GLÖD har tre effektlägen, två rörvägar, sex ensembletappar, styrning via CV-ingång, en patchpanel och 24 fabriksinställningar. Modellen är inspirerad av Erica Synths Fusion Delay/Flanger/Vintage Ensemble. Den är inte uppmätt mot hårdvaran.
+GLÖD har tre effektlägen, två rörvägar, sex ensembletappar, styrning via CV-ingång, en patchpanel och 152 fabriksinställningar. Modellen är inspirerad av Erica Synths Fusion Delay/Flanger/Vintage Ensemble. Den är inte uppmätt mot hårdvaran.
 
 ## Signal och tid
 
@@ -17,3 +17,9 @@ Välj källa 1 för en ensam LFO. 0 blandar in en snabb oscillator, 2 ger drift 
 ## Patcher och program
 
 Target 0 kopplar bort extra tilldelning. 1–5 styr återkoppling, färg, drive, tid eller mix. Amount kan vara negativ. Path 0 behandlar båda vägar, 1 endast utgång och 2 endast återkoppling. Cross byter kanal i returen. Den visade signalvägen följer reglagen. SAVE och LOAD sparar respektive öppnar XML-filer. Fabriksbanken har två varianter per ljudfamilj.
+
+## Utökad fabriksbank
+
+De 24 ursprungliga programmen följs av 16 familjer med åtta varianter per familj. Växla med pilarna eller välj en rubrik i listan. Close kortar tiden. Afterglow ger mörkare repetitioner. Ping Pong korsar returen och klockar modulationen. Flutter ger snabb rörelse. Pendulum modulerar tiden. Hollow färgar returen. Pressure modulerar drive. Tide varierar mixen.
+
+Börja med Tape Slap för kort eko, Dub Return för en send eller String Choir för ett monoinstrument. Reverse Comb och Steel Teeth har negativ återkoppling. Feedback Lab är avsett för experiment vid låg lyssningsnivå. För en klassisk stereoeffekt, prova String Choir / Hollow och kontrollera monolyssning. Vid starka insignaler sänker en nivåföljare bandbredden före fördröjningen. Det motsvarar beteendet i Fusion-manualens beskrivning av Input Level.

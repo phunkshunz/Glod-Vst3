@@ -38,6 +38,17 @@ struct Chip {
   float anti = 0, anti2 = 0, recon = 0, phase = 0, held = 0, prev = 0,
         delay = 0, wet = 0, fb = 0, ret = 0;
   Valve output, feedback;
+  float brightness = 0, detector = 0;
+  // Input overload reduces bandwidth before the BBD clock samples the signal.
+  float preamp(float input, float sr) {
+    float rate = std::abs(input) > detector ? 520.f : 9.f;
+    detector += (std::abs(input) - detector) * rate / sr;
+    float overload = sat((detector - .65f) * 1.6f);
+    float cutoff = std::min(.44f * sr, 20000.f / (1 + overload * 4));
+    brightness += (input - brightness) * (1 - std::exp(-tau * cutoff / sr));
+    return input + (std::tanh(brightness * 1.35f) - input) * overload;
+  }
+
   float read(float samples) const {
     float index = pos - sat(samples, 1, float(ring.size() - 2));
     if (index < 0)
@@ -183,8 +194,8 @@ struct Engine {
                               : mode == 2 ? 4
                                           : 1.2f),
                      .15f, maxMs);
-      float input =
-          in[i] * s.inLevel * 1.6f + previous[p.cross ? 1 - i : i] * feedback;
+      float input = c.preamp(in[i] * s.inLevel * 1.6f, sr) +
+                    previous[p.cross ? 1 - i : i] * feedback;
       c.push(input, ms, p.range ? 4096 : 1024, sr,
              p.imperfection * .0002f * noise() *
                  std::min(1.f, 4 * std::abs(input)));

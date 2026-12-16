@@ -1,4 +1,5 @@
 #pragma once
+#include "Factory.h"
 #include "PluginProcessor.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 class GlodAudioProcessorEditor final : public juce::AudioProcessorEditor,
@@ -39,6 +40,15 @@ class GlodAudioProcessorEditor final : public juce::AudioProcessorEditor,
   std::vector<std::unique_ptr<Control>> controls;
   juce::OwnedArray<juce::TextButton> tabs;
   juce::ComboBox bank;
+  juce::TextButton prev{"<"}, next{">"};
+  void stepPreset(int dir) {
+    int id = bank.getSelectedId();
+    bank.setSelectedId(!id ? (dir > 0 ? 1 : factory::count)
+                           : 1 + (id - 1 + dir + factory::count) %
+                                     factory::count,
+                       juce::sendNotificationSync);
+  }
+
   juce::TextButton save{"SAVE"}, open{"LOAD"};
   std::unique_ptr<juce::FileChooser> chooser;
   int page = 0;
@@ -77,6 +87,37 @@ class GlodAudioProcessorEditor final : public juce::AudioProcessorEditor,
     addChildComponent(k.s);
     addChildComponent(k.label);
     k.link = std::make_unique<State::SliderAttachment>(state, key, k.s);
+    juce::String names;
+    if (key == "range")
+      names = "1024|4096";
+    if (key == "effectMode")
+      names = "Delay|Flanger|Ensemble";
+    if (key == "shape")
+      names = "Sine|Triangle|Saw|Square|Random|S & H";
+    if (key == "cvSource")
+      names = "Dual|Internal|Drift|S & H";
+    if (key == "target")
+      names = "Off|Feedback|Colour|Drive|Time|Mix";
+    if (key == "tubePath")
+      names = "Both|Output|Return";
+    if (key == "filterPath")
+      names = "Both|Output|Return";
+    if (key == "sync")
+      names = "Free|8 beats|4 beats|2 beats|1 beat|1/2 beat|1/4 beat|1/8 beat";
+    if (key == "syncTime")
+      names = "Free|1/64 beat|1/32 beat|1/16 beat|1/8 beat|1/4 beat|1/2 beat";
+
+    if (names.isEmpty() && step == 1 && a == 0 && b == 1)
+      names = "Off|On";
+    if (names.isNotEmpty()) {
+      auto options = juce::StringArray::fromTokens(names, "|", "");
+      k.s.textFromValueFunction = [options](double value) {
+        return options[juce::jlimit(0, options.size() - 1,
+                                    juce::roundToInt(value))];
+      };
+      k.s.setTextBoxIsEditable(false);
+      k.s.updateText();
+    }
   }
   void file(bool write) {
     chooser =
@@ -99,6 +140,7 @@ class GlodAudioProcessorEditor final : public juce::AudioProcessorEditor,
               safe->state.replaceState(juce::ValueTree::fromXml(*xml));
               safe->bank.setTextWhenNothingSelected(
                   path.getFileNameWithoutExtension());
+              safe->state.state.removeProperty("factoryProgram", nullptr);
               safe->bank.setSelectedId(0, juce::dontSendNotification);
               return;
             }
@@ -186,31 +228,19 @@ public:
     knob(5, "feedback", "Feedback", 0.0f, 1.0f, 0.001f);
     knob(5, "colour", "Colour", 0.0f, 1.0f, 0.001f);
     knob(5, "overdrive", "Drive", 0.0f, 1.0f, 0.001f);
-    bank.addItem("Tape drift", 1);
-    bank.addItem("Tape drift / Wide", 2);
-    bank.addItem("Dark BBD", 3);
-    bank.addItem("Dark BBD / Wide", 4);
-    bank.addItem("Dub return", 5);
-    bank.addItem("Dub return / Wide", 6);
-    bank.addItem("Sub echo", 7);
-    bank.addItem("Sub echo / Wide", 8);
-    bank.addItem("Vintage ensemble", 9);
-    bank.addItem("Vintage ensemble / Wide", 10);
-    bank.addItem("Warm chorus", 11);
-    bank.addItem("Warm chorus / Wide", 12);
-    bank.addItem("Industrial comb", 13);
-    bank.addItem("Industrial comb / Wide", 14);
-    bank.addItem("Valve bus", 15);
-    bank.addItem("Valve bus / Wide", 16);
-    bank.addItem("Regeneration", 17);
-    bank.addItem("Regeneration / Wide", 18);
-    bank.addItem("Broken clock", 19);
-    bank.addItem("Broken clock / Wide", 20);
-    bank.addItem("Hypnotic pulse", 21);
-    bank.addItem("Hypnotic pulse / Wide", 22);
-    bank.addItem("Fog", 23);
-    bank.addItem("Fog / Wide", 24);
-
+    addAndMakeVisible(prev);
+    addAndMakeVisible(next);
+    prev.onClick = [this] { stepPreset(-1); };
+    next.onClick = [this] { stepPreset(1); };
+    bank.addSectionHeading("Originals");
+    for (int i = 0; i < factory::count; ++i) {
+      if (i >= factory::classic && (i - factory::classic) % 8 == 0)
+        bank.addSectionHeading(
+            factory::families[(i - factory::classic) / 8].name);
+      bank.addItem(juce::String(factory::title(i)), i + 1);
+    }
+    bank.setSelectedId(int(state.state.getProperty("factoryProgram", 0)),
+                       juce::dontSendNotification);
     for (auto *c : std::array<juce::Component *, 3>{&save, &open, &bank})
       addAndMakeVisible(c);
     save.onClick = [this] { file(true); };
@@ -219,394 +249,46 @@ public:
     bank.onChange = [this] {
       if (!bank.getSelectedId())
         return;
-      for (auto *p : synth.getParameters())
-        p->setValueNotifyingHost(p->getDefaultValue());
-      switch (bank.getSelectedId()) {
-      case 1:
-        set("effectMode", 0.0f);
-        set("delayTime", 0.76f);
-        set("feedback", 0.53f);
-        set("colour", 0.58f);
-        set("overdrive", 0.34f);
-        set("cvLevel", 0.06f);
-        set("modFreq", 0.22f);
-        set("range", 1.0f);
-        set("width", 1.0f);
-        set("negative", 0.0f);
-        set("cross", 0.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 2:
-        set("effectMode", 0.0f);
-        set("delayTime", 0.76f);
-        set("feedback", 0.53f);
-        set("colour", 0.58f);
-        set("overdrive", 0.34f);
-        set("cvLevel", 0.06f);
-        set("modFreq", 0.22f);
-        set("range", 1.0f);
-        set("width", 1.5f);
-        set("negative", 0.0f);
-        set("cross", 1.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 3:
-        set("effectMode", 0.0f);
-        set("delayTime", 0.9f);
-        set("feedback", 0.57f);
-        set("colour", 0.39f);
-        set("overdrive", 0.39f);
-        set("cvLevel", 0.04f);
-        set("modFreq", 0.3f);
-        set("range", 1.0f);
-        set("width", 1.0f);
-        set("negative", 0.0f);
-        set("cross", 0.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 4:
-        set("effectMode", 0.0f);
-        set("delayTime", 0.9f);
-        set("feedback", 0.57f);
-        set("colour", 0.39f);
-        set("overdrive", 0.39f);
-        set("cvLevel", 0.04f);
-        set("modFreq", 0.3f);
-        set("range", 1.0f);
-        set("width", 1.5f);
-        set("negative", 0.0f);
-        set("cross", 1.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 5:
-        set("effectMode", 0.0f);
-        set("delayTime", 1.0f);
-        set("feedback", 0.75f);
-        set("colour", 0.53f);
-        set("overdrive", 0.18f);
-        set("cvLevel", 0.015f);
-        set("modFreq", 0.1f);
-        set("range", 1.0f);
-        set("width", 1.0f);
-        set("negative", 0.0f);
-        set("cross", 0.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 6:
-        set("effectMode", 0.0f);
-        set("delayTime", 1.0f);
-        set("feedback", 0.75f);
-        set("colour", 0.53f);
-        set("overdrive", 0.18f);
-        set("cvLevel", 0.015f);
-        set("modFreq", 0.1f);
-        set("range", 1.0f);
-        set("width", 1.5f);
-        set("negative", 0.0f);
-        set("cross", 1.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 7:
-        set("effectMode", 0.0f);
-        set("delayTime", 0.89f);
-        set("feedback", 0.73f);
-        set("colour", 0.15f);
-        set("overdrive", 0.4f);
-        set("cvLevel", 0.12f);
-        set("modFreq", 0.17f);
-        set("range", 1.0f);
-        set("width", 1.0f);
-        set("negative", 0.0f);
-        set("cross", 0.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 8:
-        set("effectMode", 0.0f);
-        set("delayTime", 0.89f);
-        set("feedback", 0.73f);
-        set("colour", 0.15f);
-        set("overdrive", 0.4f);
-        set("cvLevel", 0.12f);
-        set("modFreq", 0.17f);
-        set("range", 1.0f);
-        set("width", 1.5f);
-        set("negative", 0.0f);
-        set("cross", 1.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 9:
-        set("effectMode", 2.0f);
-        set("delayTime", 0.52f);
-        set("feedback", 0.15f);
-        set("colour", 0.69f);
-        set("overdrive", 0.32f);
-        set("cvLevel", 0.6f);
-        set("modFreq", 0.35f);
-        set("range", 0.0f);
-        set("width", 1.0f);
-        set("negative", 0.0f);
-        set("cross", 0.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 10:
-        set("effectMode", 2.0f);
-        set("delayTime", 0.52f);
-        set("feedback", 0.15f);
-        set("colour", 0.69f);
-        set("overdrive", 0.32f);
-        set("cvLevel", 0.6f);
-        set("modFreq", 0.35f);
-        set("range", 0.0f);
-        set("width", 1.5f);
-        set("negative", 0.0f);
-        set("cross", 1.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 11:
-        set("effectMode", 2.0f);
-        set("delayTime", 0.7f);
-        set("feedback", 0.21f);
-        set("colour", 0.6f);
-        set("overdrive", 0.5f);
-        set("cvLevel", 0.5f);
-        set("modFreq", 0.22f);
-        set("range", 0.0f);
-        set("width", 1.0f);
-        set("negative", 0.0f);
-        set("cross", 0.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 12:
-        set("effectMode", 2.0f);
-        set("delayTime", 0.7f);
-        set("feedback", 0.21f);
-        set("colour", 0.6f);
-        set("overdrive", 0.5f);
-        set("cvLevel", 0.5f);
-        set("modFreq", 0.22f);
-        set("range", 0.0f);
-        set("width", 1.5f);
-        set("negative", 0.0f);
-        set("cross", 1.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 13:
-        set("effectMode", 1.0f);
-        set("delayTime", 0.21f);
-        set("feedback", 0.83f);
-        set("colour", 0.88f);
-        set("overdrive", 0.57f);
-        set("cvLevel", 0.82f);
-        set("modFreq", 0.16f);
-        set("range", 0.0f);
-        set("width", 1.0f);
-        set("negative", 0.0f);
-        set("cross", 0.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.55f);
-        break;
-      case 14:
-        set("effectMode", 1.0f);
-        set("delayTime", 0.21f);
-        set("feedback", 0.83f);
-        set("colour", 0.88f);
-        set("overdrive", 0.57f);
-        set("cvLevel", 0.82f);
-        set("modFreq", 0.16f);
-        set("range", 0.0f);
-        set("width", 1.5f);
-        set("negative", 1.0f);
-        set("cross", 1.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.55f);
-        break;
-      case 15:
-        set("effectMode", 0.0f);
-        set("delayTime", 0.0f);
-        set("feedback", 0.0f);
-        set("colour", 1.0f);
-        set("overdrive", 0.92f);
-        set("cvLevel", 0.0f);
-        set("modFreq", 0.0f);
-        set("range", 0.0f);
-        set("width", 1.0f);
-        set("negative", 0.0f);
-        set("cross", 0.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 16:
-        set("effectMode", 0.0f);
-        set("delayTime", 0.0f);
-        set("feedback", 0.0f);
-        set("colour", 1.0f);
-        set("overdrive", 0.92f);
-        set("cvLevel", 0.0f);
-        set("modFreq", 0.0f);
-        set("range", 0.0f);
-        set("width", 1.5f);
-        set("negative", 0.0f);
-        set("cross", 1.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 17:
-        set("effectMode", 0.0f);
-        set("delayTime", 0.74f);
-        set("feedback", 0.98f);
-        set("colour", 0.85f);
-        set("overdrive", 0.39f);
-        set("cvLevel", 0.08f);
-        set("modFreq", 0.28f);
-        set("range", 1.0f);
-        set("width", 1.0f);
-        set("negative", 0.0f);
-        set("cross", 0.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.55f);
-        break;
-      case 18:
-        set("effectMode", 0.0f);
-        set("delayTime", 0.74f);
-        set("feedback", 0.98f);
-        set("colour", 0.85f);
-        set("overdrive", 0.39f);
-        set("cvLevel", 0.08f);
-        set("modFreq", 0.28f);
-        set("range", 1.0f);
-        set("width", 1.5f);
-        set("negative", 0.0f);
-        set("cross", 1.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.55f);
-        break;
-      case 19:
-        set("effectMode", 1.0f);
-        set("delayTime", 0.35f);
-        set("feedback", 0.55f);
-        set("colour", 0.72f);
-        set("overdrive", 0.24f);
-        set("cvLevel", 0.71f);
-        set("modFreq", 0.64f);
-        set("range", 0.0f);
-        set("width", 1.0f);
-        set("negative", 0.0f);
-        set("cross", 0.0f);
-        set("shape", 5.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 20:
-        set("effectMode", 1.0f);
-        set("delayTime", 0.35f);
-        set("feedback", 0.55f);
-        set("colour", 0.72f);
-        set("overdrive", 0.24f);
-        set("cvLevel", 0.71f);
-        set("modFreq", 0.64f);
-        set("range", 0.0f);
-        set("width", 1.5f);
-        set("negative", 1.0f);
-        set("cross", 1.0f);
-        set("shape", 5.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 21:
-        set("effectMode", 0.0f);
-        set("delayTime", 0.77f);
-        set("feedback", 0.62f);
-        set("colour", 0.48f);
-        set("overdrive", 0.21f);
-        set("cvLevel", 0.44f);
-        set("modFreq", 0.28f);
-        set("range", 1.0f);
-        set("width", 1.0f);
-        set("negative", 0.0f);
-        set("cross", 0.0f);
-        set("shape", 0.0f);
-        set("sync", 4.0f);
-        set("output", 0.76f);
-        break;
-      case 22:
-        set("effectMode", 0.0f);
-        set("delayTime", 0.77f);
-        set("feedback", 0.62f);
-        set("colour", 0.48f);
-        set("overdrive", 0.21f);
-        set("cvLevel", 0.44f);
-        set("modFreq", 0.28f);
-        set("range", 1.0f);
-        set("width", 1.5f);
-        set("negative", 0.0f);
-        set("cross", 1.0f);
-        set("shape", 0.0f);
-        set("sync", 4.0f);
-        set("output", 0.76f);
-        break;
-      case 23:
-        set("effectMode", 2.0f);
-        set("delayTime", 0.61f);
-        set("feedback", 0.41f);
-        set("colour", 0.42f);
-        set("overdrive", 0.45f);
-        set("cvLevel", 0.44f);
-        set("modFreq", 0.11f);
-        set("range", 0.0f);
-        set("width", 1.0f);
-        set("negative", 0.0f);
-        set("cross", 0.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      case 24:
-        set("effectMode", 2.0f);
-        set("delayTime", 0.61f);
-        set("feedback", 0.41f);
-        set("colour", 0.42f);
-        set("overdrive", 0.45f);
-        set("cvLevel", 0.44f);
-        set("modFreq", 0.11f);
-        set("range", 0.0f);
-        set("width", 1.5f);
-        set("negative", 0.0f);
-        set("cross", 1.0f);
-        set("shape", 0.0f);
-        set("sync", 0.0f);
-        set("output", 0.76f);
-        break;
-      }
+      const auto values = factory::program(bank.getSelectedId() - 1);
+      set("delayTime", values.delayTime);
+      set("range", values.range);
+      set("feedback", values.feedback);
+      set("overdrive", values.overdrive);
+      set("colour", values.colour);
+      set("modFreq", values.modFreq);
+      set("cvLevel", values.cvLevel);
+      set("syncTime", values.syncTime);
+      set("imperfection", values.imperfection);
+      set("negative", values.negative);
+      set("resonance", values.resonance);
+      set("phaseInvert", values.phaseInvert);
+      set("width", values.width);
+      set("fast", values.fast);
+      set("offset1", values.offset1);
+      set("offset2", values.offset2);
+      set("offset3", values.offset3);
+      set("offset4", values.offset4);
+      set("offset5", values.offset5);
+      set("offset6", values.offset6);
+      set("bias", values.bias);
+      set("warmth", values.warmth);
+      set("tubeMix", values.tubeMix);
+      set("trim", values.trim);
+      set("cvSource", values.cvSource);
+      set("shape", values.shape);
+      set("sync", values.sync);
+      set("phase", values.phase);
+      set("stereo", values.stereo);
+      set("target", values.target);
+      set("amount", values.amount);
+      set("tubePath", values.tubePath);
+      set("filterPath", values.filterPath);
+      set("cross", values.cross);
+      set("inLevel", values.inLevel);
+      set("dryWet", values.dryWet);
+      set("output", values.output);
+      set("effectMode", values.effectMode);
+      state.state.setProperty("factoryProgram", bank.getSelectedId(), nullptr);
     };
     setResizable(true, true);
     setResizeLimits(940, 680, 1800, 1280);
@@ -664,7 +346,9 @@ public:
   }
   void resized() override {
     int w = getWidth();
-    bank.setBounds(w - 434, 10, 236, 32);
+    prev.setBounds(w - 542, 10, 32, 32);
+    bank.setBounds(w - 506, 10, 270, 32);
+    next.setBounds(w - 232, 10, 32, 32);
     save.setBounds(w - 192, 10, 78, 32);
     open.setBounds(w - 108, 10, 78, 32);
     int tw = (w - 60) / tabs.size();
