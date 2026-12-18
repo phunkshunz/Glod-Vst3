@@ -4,6 +4,9 @@
 #include "KuggePanel.h"
 #include "PluginProcessor.h"
 #include <juce_audio_utils/juce_audio_utils.h>
+#include "Licens.h"
+constexpr bool kDemo = MH_DEMO != 0;
+constexpr int kAntal = kDemo ? 16 : factory::count;   // presets i banken
 class GlodPanel final : public juce::Component, private juce::Timer {
   using State = juce::AudioProcessorValueTreeState;
   GlodAudioProcessor &synth;
@@ -21,9 +24,8 @@ class GlodPanel final : public juce::Component, private juce::Timer {
   juce::TextButton prev{"<"}, next{">"};
   void stepPreset(int dir) {
     int id = bank.getSelectedId();
-    bank.setSelectedId(!id ? (dir > 0 ? 1 : factory::count)
-                           : 1 + (id - 1 + dir + factory::count) %
-                                     factory::count,
+    bank.setSelectedId(!id ? (dir > 0 ? 1 : kAntal)
+                           : 1 + (id - 1 + dir + kAntal) % kAntal,
                        juce::sendNotificationSync);
   }
 
@@ -145,7 +147,7 @@ class GlodPanel final : public juce::Component, private juce::Timer {
         });
   }
   void timerCallback() override {
-    repaint(505, 5, 765, 42);
+    repaint(893, 588, 385, 186);
     int active = int(state.getRawParameterValue("effectMode")->load());
     if (page < 3 && page != active) {
       page = active;
@@ -193,18 +195,15 @@ public:
     knob(2, "offset4", "Tap 4", 0.0f, 1.0f, 0.001f);
     knob(2, "offset5", "Tap 5", 0.0f, 1.0f, 0.001f);
     knob(2, "offset6", "Tap 6", 0.0f, 1.0f, 0.001f);
-    tab("TUBE");
     knob(3, "bias", "Bias", -0.5f, 0.5f, 0.001f);
     knob(3, "warmth", "Warmth", 0.0f, 1.0f, 0.001f);
     knob(3, "tubeMix", "Tube mix", 0.0f, 1.0f, 0.001f);
     knob(3, "trim", "Tube level", 0.0f, 1.5f, 0.001f);
-    tab("MODULATION");
     knob(4, "cvSource", "Source", 0.0f, 3.0f, 1.0f);
     knob(4, "shape", "Waveform", 0.0f, 5.0f, 1.0f);
     knob(4, "sync", "LFO sync", 0.0f, 7.0f, 1.0f);
     knob(4, "phase", "Phase", 0.0f, 1.0f, 0.001f);
     knob(4, "stereo", "Stereo phase", 0.0f, 1.0f, 0.001f);
-    tab("PATCHER");
     knob(5, "target", "Mod target", 0.0f, 5.0f, 1.0f);
     knob(5, "amount", "Amount", -1.0f, 1.0f, 0.001f);
     knob(5, "tubePath", "Tube path", 0.0f, 2.0f, 1.0f);
@@ -221,7 +220,7 @@ public:
     prev.onClick = [this] { stepPreset(-1); };
     next.onClick = [this] { stepPreset(1); };
     bank.addSectionHeading("Originals");
-    for (int i = 0; i < factory::count; ++i) {
+    for (int i = 0; i < kAntal; ++i) {
       if (i >= factory::classic && (i - factory::classic) % 8 == 0)
         bank.addSectionHeading(
             factory::families[(i - factory::classic) / 8].name);
@@ -279,6 +278,10 @@ public:
       set("effectMode", values.effectMode);
       state.state.setProperty("factoryProgram", bank.getSelectedId(), nullptr);
     };
+    if (kDemo)
+      // DEMO: ENSEMBLE-tapparna, RÖR och PATCHER är låsta (finns i fullversionen)
+      for (int i : {14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 29, 30, 31, 32, 33})
+        controls.at(size_t(i))->s.setEnabled(false);
     setLookAndFeel(&dial);
     setSize(1290, 780);
     startTimerHz(25);
@@ -313,17 +316,17 @@ public:
     rangeSwitch.setBounds(402, 109, 72, 24);
     row(11, 3, 642, 96, 620, 87, 1);
     row(14, 6, 642, 211, 620, 82, 2);
-    row(20, 4, 18, 625, 308, 82, 0);
-    row(24, 5, 350, 625, 525, 82, 1);
+    row(20, 4, 18, 650, 308, 92, 0);
+    row(24, 5, 350, 650, 525, 92, 1);
     row(29, 5, 642, 378, 620, 86, 0);
   }
   void paint(juce::Graphics &g) override {
-    heading(g, juce::String::fromUTF8("GLÖD"),
-            juce::String::fromUTF8("ANALOG FUSION  ·  MASKINHALLEN"));
-    drawTrace(g, synth.scope.audio, 506, "OUT L", ArmColours::sodium);
-    drawTrace(g, synth.scope.control, 893,
-              synth.cvActive.load() ? "CV IN" : "MOD L", ArmColours::cold,
-              false);
+    heading(g, juce::String::fromUTF8(kDemo ? "GLÖD DEMO" : "GLÖD"),
+            juce::String::fromUTF8("ANALOG FUSION  ·  MASKINHALLEN  /  PHUNKSHUNZ AUDIO"));
+    // presetlisten överst, som på RELÄ
+    tele::metal(g, {505.f, 6.f, 520.f, 40.f}, juce::Colour(0xff171713), 4);
+    g.setColour(ArmColours::line);
+    g.drawRoundedRectangle(505.5f, 6.5f, 519.f, 39.f, 4.f, 1.f);
     drawPanel(g, {12, 56, 238, 522}, "MASTER");
     drawPanel(g, {260, 56, 356, 522}, "FUSION", "BBD");
     glass::paint(g, synth.valveHeat.load(), synth.sourceMonitor.load(),
@@ -336,20 +339,16 @@ public:
     drawPanel(g, {626, 325, 652, 253}, "PATCHER", "SIGNAL PATH");
     drawPanel(g, {12, 588, 320, 186}, "TUBE");
     drawPanel(g, {342, 588, 541, 186}, "MODULATION");
-    drawPanel(g, {893, 588, 385, 186}, "PRESETS");
-    if (page >= 3) {
-      g.setColour(ArmColours::sodium);
-      g.drawRect(page == 3   ? juce::Rectangle<int>(12, 588, 320, 186)
-                 : page == 4 ? juce::Rectangle<int>(342, 588, 541, 186)
-                             : juce::Rectangle<int>(626, 325, 652, 253),
-                 1);
-    }
+    drawPanel(g, {893, 588, 385, 186}, "SCOPE", "METERS");
+    drawTrace(g, synth.scope.audio, 898, "OUT L", ArmColours::sodium, false, 620);
+    drawTrace(g, synth.scope.control, 898,
+              synth.cvActive.load() ? "CV IN" : "MOD L", ArmColours::cold,
+              false, 664);
     g.setColour(ArmColours::muted);
     g.setFont(juce::FontOptions(11.f));
     g.drawText("FLANGER", 24, 387, 185, 18, juce::Justification::centredLeft);
     g.drawText("INPUT LEVEL", 24, 512, 180, 16,
                juce::Justification::centredLeft);
-    g.drawText("METERS", 905, 699, 345, 16, juce::Justification::centredLeft);
     g.setFont(juce::FontOptions(10.5f));
     float c = synth.uiCorrelation.load();
     g.setColour(ArmColours::cold);
@@ -380,16 +379,13 @@ public:
         905, 743, 360, 20, juce::Justification::centredLeft);
   }
   void resized() override {
-    presets(prev, bank, next, save, open);
+    prev.setBounds(511, 11, 30, 30);
+    bank.setBounds(545, 11, 440, 30);
+    next.setBounds(989, 11, 30, 30);
+    open.setBounds(1040, 11, 110, 34);
+    save.setBounds(1158, 11, 110, 34);
     for (int i = 0; i < tabs.size(); ++i) {
-      if (i < 3)
-        tabs[i]->setBounds(24, 193 + i * 28, 214, 24);
-      else if (i == 3)
-        tabs[i]->setBounds(24, 724, 296, 29);
-      else if (i == 4)
-        tabs[i]->setBounds(354, 724, 515, 29);
-      else
-        tabs[i]->setBounds(1140, 657, 125, 30);
+      tabs[i]->setBounds(24, 193 + i * 28, 214, 24);
       tabs[i]->setToggleState(
           i == page ||
               (i < 3 &&
@@ -402,11 +398,18 @@ public:
 
 class GlodAudioProcessorEditor final : public juce::AudioProcessorEditor {
   GlodPanel panel;
+  licens::Ruta ruta;
 
 public:
   explicit GlodAudioProcessorEditor(GlodAudioProcessor &p)
       : AudioProcessorEditor(p), panel(p) {
+    sprak::laddaOm();
     addAndMakeVisible(panel);
+    addChildComponent(ruta);
+    ruta.texter();
+    ruta.setVisible(!licens::upplast().load());
+    if (juce::SystemStats::getEnvironmentVariable("GLOD_SKARMDUMP", {}).isNotEmpty())
+      ruta.setVisible(false);
     setResizable(true, true);
     setResizeLimits(645, 390, 1935, 1170);
     if (auto *c = getConstrainer())
@@ -420,5 +423,6 @@ public:
     float scale = juce::jmin(getWidth() / 1290.f, getHeight() / 780.f);
     if (scale > 0)
       panel.setTransform(juce::AffineTransform::scale(scale).translated((getWidth()-1290*scale)*.5f,(getHeight()-780*scale)*.5f));
+    ruta.setBounds(getLocalBounds());
   }
 };

@@ -137,7 +137,7 @@ inline void drawPanel(juce::Graphics &g, juce::Rectangle<int> r,
   tele::enamel(g,r.toFloat());
   if (title.isNotEmpty()) {
     auto t = r.reduced(17, 8).removeFromTop(16);
-    g.setColour(text);
+    g.setColour(sodium);
     g.setFont(juce::FontOptions(13.0f, juce::Font::bold));
     g.drawText(title, t, juce::Justification::centredLeft, true);
     if (sub.isNotEmpty()) {
@@ -198,8 +198,9 @@ inline void presets(juce::Button &prev, juce::ComboBox &bank,
 
 inline void drawTrace(juce::Graphics &g, const ScopeTrace &trace, int x,
                       juce::String label, juce::Colour ink,
-                      bool envelope = false) {
+                      bool envelope = false, int top = 6) {
   juce::Graphics::ScopedSaveState saved(g);
+  g.addTransform(juce::AffineTransform::translation(0.f, float(top - 6)));
   tele::metal(g,{float(x),6,375,40},juce::Colour(0xff171713));
   g.setColour(ArmColours::line);
   g.drawRoundedRectangle(float(x) + .5f, 6.5f, 374, 39, 3, 1);

@@ -1,3 +1,4 @@
+#include "Licens.h"
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include <cmath>
@@ -9,6 +10,7 @@ GlodAudioProcessor::GlodAudioProcessor()
               .withInput("CV In", juce::AudioChannelSet::mono(), false)
               .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createParameterLayout()) {
+  licens::kontrollera();
   ptr_delayTime = apvts.getRawParameterValue("delayTime");
   ptr_range = apvts.getRawParameterValue("range");
   ptr_feedback = apvts.getRawParameterValue("feedback");
@@ -191,6 +193,9 @@ bool GlodAudioProcessor::isBusesLayoutSupported(
 void GlodAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
                                       juce::MidiBuffer &) {
   juce::ScopedNoDenormals noDenormals;
+  // Utan nyckel: ljudet går rakt igenom (som de andra effekterna)
+  if (!licens::upplast().load(std::memory_order_relaxed))
+    return;
 
   auto p = readControls();
   auto side = getBusBuffer(buffer, true, 1);

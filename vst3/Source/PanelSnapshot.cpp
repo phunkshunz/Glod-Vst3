@@ -1,9 +1,13 @@
 #include "PluginProcessor.h"
+#include "Licens.h"
 #include <iostream>
+#include <cstdlib>
 
 int main() {
+  setenv("GLOD_SKARMDUMP", "1", 1);
   juce::ScopedJuceInitialiser_GUI gui;
   auto processor = std::make_unique<GlodAudioProcessor>();
+  licens::upplast().store(true);   // bara för bilden
   processor->setRateAndBufferSizeDetails(48000, 512);
   processor->prepareToPlay(48000, 512);
   std::unique_ptr<juce::AudioProcessorEditor> editor(processor->createEditor());

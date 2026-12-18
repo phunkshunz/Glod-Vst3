@@ -2,6 +2,10 @@
 #include "LiveScope.h"
 #include "Fusion.h"
 
+// DEMO: byggs med -DMH_DEMO=ON. 16 presets, ENSEMBLE-tapparna, RÖR och PATCHER låsta.
+#ifndef MH_DEMO
+ #define MH_DEMO 0
+#endif
 #include <array>
 #include <atomic>
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -20,7 +24,7 @@ public:
   juce::AudioProcessorEditor *createEditor() override;
   bool hasEditor() const override { return true; }
 
-  const juce::String getName() const override { return JucePlugin_Name; }
+  const juce::String getName() const override { return juce::String::fromUTF8(MH_DEMO ? "GLÖD DEMO" : "GLÖD"); }
   bool acceptsMidi() const override { return false; }
   bool producesMidi() const override { return false; }
   bool isMidiEffect() const override { return false; }
