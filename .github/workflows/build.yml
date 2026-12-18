@@ -42,7 +42,7 @@ jobs:
           cp -R "$ART/VST3/$N.vst3" "$ART/AU/$N.component" "$ART/Standalone/$N.app" dist/$N/
           sed "s/^NAMN=.*/NAMN=\"$N\"/" scripts/installera.command > dist/$N/installera.command
           chmod +x dist/$N/installera.command
-          cp README.md dist/$N/LASMIG.md
+          cp manual/GLOD-Manual.pdf dist/$N/
           for b in dist/$N/$N.vst3 dist/$N/$N.component dist/$N/$N.app; do codesign --force --deep --sign - "$b"; done
           lipo -archs "dist/$N/$N.vst3/Contents/MacOS/$N" | grep -q arm64
           lipo -archs "dist/$N/$N.vst3/Contents/MacOS/$N" | grep -q x86_64
@@ -75,7 +75,7 @@ jobs:
           cp -R "$ART/VST3/$N.vst3" dist/$N/
           cp "$ART/Standalone/$N.exe" dist/$N/
           sed "s/^set \"NAMN=.*/set \"NAMN=$N\"/" scripts/installera.bat | sed 's/$/\r/' > dist/$N/installera.bat
-          cp README.md dist/$N/LASMIG.md
+          cp manual/GLOD-Manual.pdf dist/$N/
           cd dist && 7z a -tzip $N-Windows.zip $N > /dev/null
       - uses: actions/upload-artifact@v4
         with: { name: "${{ env.N }}-Windows", path: "dist/${{ env.N }}-Windows.zip", retention-days: 5 }
@@ -107,7 +107,7 @@ jobs:
           cp -R "$ART"/LV2/*.lv2 dist/$N/
           cp scripts/installera-linux.sh dist/$N/
           chmod +x dist/$N/installera-linux.sh
-          cp README.md dist/$N/LASMIG.md
+          cp manual/GLOD-Manual.pdf dist/$N/
           cd dist && zip -qr -y $N-Linux.zip $N
       - uses: actions/upload-artifact@v4
         with: { name: "${{ env.N }}-Linux", path: "dist/${{ env.N }}-Linux.zip", retention-days: 5 }
