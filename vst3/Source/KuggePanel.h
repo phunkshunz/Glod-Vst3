@@ -6,26 +6,23 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 // Shared front panel adapted from KUGGE 1.2.0, src/Gui.h.
 
-// Vintage Korg-inspirerad front: mörk emalj, varmvita tryck, tegelröd accent
-// och gröna statuslampor.
+// MASKINHALLEN-temat: krämvita paneler, kolgrå tryck, orange accent.
+// Färgerna bor i tema (Tele.h); de här namnen finns kvar för äldre kod.
 namespace ArmColours {
-const juce::Colour ground{0xff201f1b};
-const juce::Colour panel{0xff45463e};
-const juce::Colour raised{0xff373730};
-const juce::Colour line{0xff716952};
-const juce::Colour line2{0xffa99471};
-const juce::Colour text{0xfff8eed2};
-const juce::Colour muted{0xffe3d6ba};
-const juce::Colour sodium{0xffefba68};
-const juce::Colour sodiumDk{0xffb98343};
-const juce::Colour cold{0xffd9c79d};
-const juce::Colour coldDk{0xffbfa67b};
-const juce::Colour concrete{0xffe1d2b1};
+const juce::Colour ground = tema::screen;
+const juce::Colour panel = tema::paper;
+const juce::Colour raised = tema::knob;
+const juce::Colour line{0xff57554f};
+const juce::Colour line2{0xff8a8476};
+const juce::Colour text = tema::ink;
+const juce::Colour muted = tema::inkSoft;
+const juce::Colour sodium = tema::accent;
+const juce::Colour sodiumDk = tema::accentDk;
+const juce::Colour cold = tema::ink;
+const juce::Colour coldDk{0xff9a9385};
+const juce::Colour concrete{0xffb9b1a2};
 
-inline juce::Colour lane(int i) {
-  static const juce::Colour c[] = {sodium, cold, coldDk, concrete};
-  return c[(size_t)juce::jlimit(0, 3, i)];
-}
+inline juce::Colour lane(int) { return sodium; }
 } // namespace ArmColours
 
 class ArmLnF : public juce::LookAndFeel_V4 {
@@ -33,28 +30,28 @@ public:
   ArmLnF() {
     using namespace ArmColours;
     setColour(juce::ResizableWindow::backgroundColourId, ground);
-    setColour(juce::TextEditor::backgroundColourId, raised);
+    setColour(juce::TextEditor::backgroundColourId, tema::paperHi);
     setColour(juce::TextEditor::textColourId, text);
     setColour(juce::TextEditor::outlineColourId, line2);
     setColour(juce::TextEditor::focusedOutlineColourId, sodium);
     setColour(juce::TextEditor::highlightColourId, coldDk);
-    setColour(juce::TextEditor::highlightedTextColourId, ground);
+    setColour(juce::TextEditor::highlightedTextColourId, tema::paperHi);
     setColour(juce::TextButton::buttonColourId, raised);
     setColour(juce::TextButton::buttonOnColourId, sodium);
-    setColour(juce::TextButton::textColourOffId, text);
-    setColour(juce::TextButton::textColourOnId, ground);
+    setColour(juce::TextButton::textColourOffId, tema::screenInk);
+    setColour(juce::TextButton::textColourOnId, tema::paperHi);
     setColour(juce::ComboBox::backgroundColourId, raised);
-    setColour(juce::ComboBox::textColourId, text);
+    setColour(juce::ComboBox::textColourId, tema::ink);
     setColour(juce::ComboBox::outlineColourId, line2);
     setColour(juce::ComboBox::arrowColourId, sodium);
     setColour(juce::PopupMenu::backgroundColourId, panel);
     setColour(juce::PopupMenu::textColourId, text);
     setColour(juce::PopupMenu::highlightedBackgroundColourId, sodium);
-    setColour(juce::PopupMenu::highlightedTextColourId, ground);
+    setColour(juce::PopupMenu::highlightedTextColourId, tema::paperHi);
     setColour(juce::PopupMenu::headerTextColourId, muted);
     setColour(juce::Slider::rotarySliderFillColourId, sodium);
     setColour(juce::Slider::textBoxTextColourId, text);
-    setColour(juce::Slider::textBoxBackgroundColourId, raised);
+    setColour(juce::Slider::textBoxBackgroundColourId, tema::paperHi);
     setColour(juce::Slider::textBoxOutlineColourId, line2);
     setColour(juce::Label::textColourId, text);
     setColour(juce::ListBox::backgroundColourId, panel);
@@ -82,7 +79,7 @@ public:
                       .reduced(2.0f);
     const float size = juce::jmin(bounds.getWidth(), bounds.getHeight());
     auto r = juce::Rectangle<float>(size, size).withCentre(bounds.getCentre());
-    tele::dial(g,r.getCentreX(),r.getCentreY(),size*.49f,startAngle+pos*(endAngle-startAngle),startAngle,endAngle,s.isMouseOverOrDragging()?sodium:cold);
+    tele::dial(g,r.getCentreX(),r.getCentreY(),size*.49f,startAngle+pos*(endAngle-startAngle),startAngle,endAngle,s.isMouseOverOrDragging()?sodium.brighter(.25f):sodium);
   }
 
   void drawButtonBackground(juce::Graphics &g, juce::Button &b,
@@ -98,9 +95,9 @@ public:
     else if (over)
       c = c.brighter(0.06f);
     tele::metal(g,r,c);
-    g.setColour(b.getToggleState() ? c
-                                   : (over ? sodium.withAlpha(0.6f) : line2));
-    g.drawRoundedRectangle(r, 2.0f, 1.0f);
+    g.setColour(b.getToggleState() ? sodiumDk
+                                   : (over ? sodium : juce::Colours::black.withAlpha(.6f)));
+    g.drawRoundedRectangle(r, 3.0f, 1.0f);
   }
 
   juce::Font getTextButtonFont(juce::TextButton &, int h) override {
@@ -115,7 +112,7 @@ public:
                     juce::ComboBox &box) override {
     using namespace ArmColours;
     auto r = juce::Rectangle<float>(0, 0, (float)w, (float)h).reduced(0.5f);
-    tele::metal(g,r,ground);
+    tele::metal(g,r,tema::paperHi);
     g.setColour(box.hasKeyboardFocus(true) ? sodium : line2);
     g.drawRoundedRectangle(r, 4.0f, 1.0f);
     juce::Path arrow;
@@ -123,6 +120,14 @@ public:
     arrow.addTriangle(ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
     g.setColour(sodium);
     g.fillPath(arrow);
+  }
+
+  void drawComboBoxTextWhenNothingSelected(juce::Graphics &g, juce::ComboBox &box,
+                                          juce::Label &label) override {
+    g.setColour(tema::ink.withAlpha(.8f));
+    g.setFont(getComboBoxFont(box));
+    g.drawFittedText(box.getTextWhenNothingSelected(), label.getBounds().reduced(2, 1),
+                     juce::Justification::centredLeft, 1, 1.0f);
   }
 
   void positionComboBoxText(juce::ComboBox &box, juce::Label &label) override {
@@ -137,8 +142,8 @@ inline void drawPanel(juce::Graphics &g, juce::Rectangle<int> r,
   tele::enamel(g,r.toFloat());
   if (title.isNotEmpty()) {
     auto t = r.reduced(17, 8).removeFromTop(16);
-    g.setColour(sodium);
-    g.setFont(juce::FontOptions(13.0f, juce::Font::bold));
+    g.setColour(text);
+    g.setFont(juce::FontOptions(14.0f, juce::Font::bold));
     g.drawText(title, t, juce::Justification::centredLeft, true);
     if (sub.isNotEmpty()) {
       g.setColour(muted);
@@ -151,7 +156,7 @@ inline void drawPanel(juce::Graphics &g, juce::Rectangle<int> r,
 inline void heading(juce::Graphics &g, juce::String name, juce::String family) {
   using namespace ArmColours;
   tele::chassis(g,1290,780);
-  tele::plaque(g,{15,6,180,39},name);
+  tele::plaque(g,{22,9,170,36},name);
   g.setColour(muted);
   g.setFont(juce::FontOptions(11.5f,juce::Font::bold));
   g.drawFittedText(family,206,0,205,50,juce::Justification::centredLeft,2);

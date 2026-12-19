@@ -324,9 +324,6 @@ public:
     heading(g, juce::String::fromUTF8(kDemo ? "GLÖD DEMO" : "GLÖD"),
             juce::String::fromUTF8("ANALOG FUSION  ·  MASKINHALLEN  /  PHUNKSHUNZ AUDIO"));
     // presetlisten överst, som på RELÄ
-    tele::metal(g, {505.f, 6.f, 520.f, 40.f}, juce::Colour(0xff171713), 4);
-    g.setColour(ArmColours::line);
-    g.drawRoundedRectangle(505.5f, 6.5f, 519.f, 39.f, 4.f, 1.f);
     drawPanel(g, {12, 56, 238, 522}, "MASTER");
     drawPanel(g, {260, 56, 356, 522}, "FUSION", "BBD");
     glass::paint(g, synth.valveHeat.load(), synth.sourceMonitor.load(),
@@ -342,7 +339,7 @@ public:
     drawPanel(g, {893, 588, 385, 186}, "SCOPE", "METERS");
     drawTrace(g, synth.scope.audio, 898, "OUT L", ArmColours::sodium, false, 620);
     drawTrace(g, synth.scope.control, 898,
-              synth.cvActive.load() ? "CV IN" : "MOD L", ArmColours::cold,
+              synth.cvActive.load() ? "CV IN" : "MOD L", tema::screenInk,
               false, 664);
     g.setColour(ArmColours::muted);
     g.setFont(juce::FontOptions(11.f));

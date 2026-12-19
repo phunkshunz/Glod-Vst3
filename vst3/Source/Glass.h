@@ -42,11 +42,11 @@ inline void paint(juce::Graphics &g, float heat, float modulation,
     g.setColour(hot.withAlpha(.52f + .48f * heat));
     g.drawLine(428, y, 448, y + 3, 1.8f);
   }
-  g.setColour(text.withAlpha(.20f));
+  g.setColour(tema::paperHi.withAlpha(.20f));
   g.fillRoundedRectangle(408, 206, 5, 121, 2);
-  g.setColour(text.withAlpha(.48f));
+  g.setColour(tema::paperHi.withAlpha(.48f));
   g.fillRoundedRectangle(421, 191, 34, 4, 2);
-  g.setColour(cold.withAlpha(
+  g.setColour(sodium.withAlpha(
       .35f + .65f * std::clamp(.5f + .5f * modulation, 0.f, 1.f)));
   g.fillEllipse(408, 87, 9, 9);
   g.setFont(juce::FontOptions(10.f, juce::Font::bold));
@@ -61,7 +61,7 @@ inline void paint(juce::Graphics &g, float heat, float modulation,
     g.fillEllipse(float(x - 13), 536, 26, 26);
     g.setColour(dark);
     g.fillEllipse(float(x - 10), 539, 20, 20);
-    g.setColour((j == 1 ? cold : sodium)
+    g.setColour((j == 1 ? tema::screenInk : sodium)
                     .withAlpha(std::min(1.f, .08f + ports[j].load() * 2)));
     g.fillEllipse(float(x - 7), 542, 14, 14);
   }
