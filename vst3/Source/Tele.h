@@ -12,7 +12,7 @@ const Colour paper   {0xffece6d9}; // panelyta
 const Colour paperHi {0xfff5f1e8};
 const Colour paperLo {0xffd9d1c1}; // kant / skugga
 const Colour ink     {0xff26262a}; // text och vred
-const Colour inkSoft {0xff5f5b53}; // undertext
+const Colour inkSoft {0xff47433c}; // undertext
 const Colour knob    {0xff2a2b2e};
 // Maskinens egen signalfärg. Grunden är densamma i alla maskiner; bara de här
 // två raderna skiljer sig, så att maskinerna inte blir sterila.
@@ -72,7 +72,7 @@ inline void dial(Graphics& g,float x,float y,float radius,float angle,float star
   arc.addCentredArc(x,y,radius*.83f,radius*.83f,0,start,angle,true);
   g.setColour(accent);
   g.strokePath(arc,PathStrokeType(std::clamp(radius*.07f,1.4f,2.6f),PathStrokeType::curved,PathStrokeType::rounded));
-  float r=radius*.72f;
+  float r=radius*.78f;
   g.setColour(Colours::black.withAlpha(.25f));g.fillEllipse(x-r,y-r+2,2*r,2*r);
   g.setGradientFill(ColourGradient(tema::knob.brighter(.35f),x-r*.5f,y-r*.7f,
                                    tema::knob.darker(.4f),x+r*.5f,y+r*.8f,false));

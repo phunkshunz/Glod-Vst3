@@ -314,11 +314,11 @@ public:
         row(pairs[i][j], 1, (i == 3 ? 302 + j * 150 : 266 + j * 222),
             84 + i * 109, 122, 100, i % 3);
     rangeSwitch.setBounds(402, 109, 72, 24);
-    row(11, 3, 642, 96, 620, 87, 1);
-    row(14, 6, 642, 211, 620, 82, 2);
-    row(20, 4, 18, 650, 308, 92, 0);
-    row(24, 5, 350, 650, 525, 92, 1);
-    row(29, 5, 642, 378, 620, 86, 0);
+    row(11, 3, 642, 84, 620, 112, 1);
+    row(14, 6, 642, 200, 620, 110, 2);
+    row(20, 4, 18, 630, 308, 120, 0);
+    row(24, 5, 350, 630, 525, 120, 1);
+    row(29, 5, 642, 362, 620, 108, 0);
   }
   void paint(juce::Graphics &g) override {
     heading(g, juce::String::fromUTF8(kDemo ? "GLÖD DEMO" : "GLÖD"),
@@ -329,7 +329,7 @@ public:
     glass::paint(g, synth.valveHeat.load(), synth.sourceMonitor.load(),
                  synth.cvActive.load(), synth.portLevel);
     g.setColour(ArmColours::muted);
-    g.setFont(juce::FontOptions(10.f, juce::Font::bold));
+    g.setFont(juce::FontOptions(11.5f, juce::Font::bold));
     g.drawText(rangeSwitch.getToggleState() ? "4096 STAGES" : "1024 STAGES",
                385, 135, 106, 16, juce::Justification::centred);
     drawPanel(g, {626, 56, 652, 259}, "VINTAGE ENSEMBLE", "STEREO");
@@ -342,7 +342,7 @@ public:
               synth.cvActive.load() ? "CV IN" : "MOD L", tema::screenInk,
               false, 664);
     g.setColour(ArmColours::muted);
-    g.setFont(juce::FontOptions(11.f));
+    g.setFont(juce::FontOptions(12.5f, juce::Font::bold));
     g.drawText("FLANGER", 24, 387, 185, 18, juce::Justification::centredLeft);
     g.drawText("INPUT LEVEL", 24, 512, 180, 16,
                juce::Justification::centredLeft);

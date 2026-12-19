@@ -63,12 +63,12 @@ public:
   juce::Slider::SliderLayout getSliderLayout(juce::Slider &s) override {
     auto layout = juce::LookAndFeel_V4::getSliderLayout(s);
     if (s.isRotary())
-      layout.sliderBounds = layout.sliderBounds.withTrimmedBottom(12);
+      layout.sliderBounds = layout.sliderBounds.withTrimmedBottom(14);
     return layout;
   }
   juce::Label *createSliderTextBox(juce::Slider &s) override {
     auto *l = juce::LookAndFeel_V4::createSliderTextBox(s);
-    l->setFont(juce::FontOptions(11.f, juce::Font::bold));
+    l->setFont(juce::FontOptions(13.f, juce::Font::bold));
     return l;
   }
   void drawRotarySlider(juce::Graphics &g, int x, int y, int w, int h,
@@ -101,10 +101,10 @@ public:
   }
 
   juce::Font getTextButtonFont(juce::TextButton &, int h) override {
-    return juce::FontOptions(juce::jmin(13.0f, h * 0.5f), juce::Font::bold);
+    return juce::FontOptions(juce::jmin(15.0f, h * 0.58f), juce::Font::bold);
   }
   juce::Font getComboBoxFont(juce::ComboBox &) override {
-    return juce::FontOptions(13.0f, juce::Font::bold);
+    return juce::FontOptions(15.0f, juce::Font::bold);
   }
   juce::Font getPopupMenuFont() override { return juce::FontOptions(14.0f); }
 
@@ -143,11 +143,11 @@ inline void drawPanel(juce::Graphics &g, juce::Rectangle<int> r,
   if (title.isNotEmpty()) {
     auto t = r.reduced(17, 8).removeFromTop(16);
     g.setColour(text);
-    g.setFont(juce::FontOptions(14.0f, juce::Font::bold));
+    g.setFont(juce::FontOptions(16.0f, juce::Font::bold));
     g.drawText(title, t, juce::Justification::centredLeft, true);
     if (sub.isNotEmpty()) {
       g.setColour(muted);
-      g.setFont(juce::FontOptions(10.0f));
+      g.setFont(juce::FontOptions(11.5f, juce::Font::bold));
       g.drawText(sub, t, juce::Justification::centredRight, true);
     }
   }
@@ -158,26 +158,26 @@ inline void heading(juce::Graphics &g, juce::String name, juce::String family) {
   tele::chassis(g,1290,780);
   tele::plaque(g,{22,9,170,36},name);
   g.setColour(muted);
-  g.setFont(juce::FontOptions(11.5f,juce::Font::bold));
+  g.setFont(juce::FontOptions(13.f,juce::Font::bold));
   g.drawFittedText(family,206,0,205,50,juce::Justification::centredLeft,2);
 }
 inline void configureDial(juce::Slider &s, juce::Label &l) {
   s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
   s.setRotaryParameters(1.25f * juce::MathConstants<float>::pi,
                         2.75f * juce::MathConstants<float>::pi, true);
-  s.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 90, 14);
+  s.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 100, 16);
   s.setColour(juce::Slider::textBoxOutlineColourId,
               juce::Colours::transparentBlack);
   s.setColour(juce::Slider::textBoxBackgroundColourId,
               juce::Colours::transparentBlack);
-  l.setFont(juce::FontOptions(9.5f));
+  l.setFont(juce::FontOptions(11.5f, juce::Font::bold));
   l.setJustificationType(juce::Justification::centred);
   l.setColour(juce::Label::textColourId, ArmColours::muted);
 }
 inline void putDial(juce::Slider &s, juce::Label &l, juce::Rectangle<int> r,
                     int colour) {
   s.setColour(juce::Slider::rotarySliderFillColourId, ArmColours::lane(colour));
-  l.setBounds(r.withY(r.getBottom() - 26).withHeight(12));
+  l.setBounds(r.withY(r.getBottom() - 31).withHeight(14));
   l.setInterceptsMouseClicks(false, false);
   l.toFront(false);
   s.setBounds(r);
